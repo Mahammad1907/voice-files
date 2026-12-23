@@ -1,0 +1,85 @@
+name: Səs yaratma
+on:
+  push:
+    paths: ['scripts/voice/is/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      pay: ${{ steps.p.outputs.pay }}
+      toxumlar: ${{ steps.p.outputs.toxumlar }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          node -e "const j=require('./scripts/voice/is/is.json');console.log('pay='+JSON.stringify([...Array(j.pay).keys()]));console.log('toxumlar='+j.toxumlar)" >> "$GITHUB_OUTPUT"
+  ses:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        pay: ${{ fromJSON(needs.plan.outputs.pay) }}
+    env:
+      HF_HUB_DISABLE_XET: '1' # xet ikinci nüsxə saxlayır, disk dolur
+    steps:
+      - run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          sudo fallocate -l 12G /swap2 && sudo chmod 600 /swap2 && sudo mkswap /swap2 && sudo swapon /swap2
+          df -h /; free -g
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            assets/voices
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/voice/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: ses-model-${{ hashFiles('scripts/voice/parametrler.json') }}
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg sox espeak-ng
+      - run: pip install -q -r scripts/voice/requirements.txt
+      - run: grep -m1 "model name" /proc/cpuinfo; nproc; free -g
+      - name: Payın siyahısı
+        run: |
+          node -e "const f=require('fs'),n=require('./scripts/voice/is/is.json').pay,l=JSON.parse(f.readFileSync('scripts/voice/is/siyahi.json','utf8'));f.writeFileSync('pay.json',JSON.stringify(l.filter((_,i)=>i%n===${{ matrix.pay }})))"
+      - run: df -h /
+      - run: python scripts/voice/yarat.py pay.json xam ${{ needs.plan.outputs.toxumlar }}
+      - run: python scripts/voice/sec.py pay.json xam hazir
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ses-${{ matrix.pay }}
+          path: hazir
+          if-no-files-found: ignore
+          retention-days: 5
+  yig:
+    needs: ses
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ses-*
+          path: paylar
+      - run: node scripts/voice/yig.cjs paylar audio/gelen
+      - name: Budağa yaz
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/gelen
+          git commit -m "Səslər: GitHub maşınlarında yaradılıb, yoxlamadan keçib"
+          for i in 1 2 3 4 5; do git pull --no-rebase --no-edit origin "$GITHUB_REF_NAME" && git push && exit 0; sleep 10; done; exit 1

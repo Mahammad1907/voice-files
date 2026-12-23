@@ -1,0 +1,15 @@
+# Səs yaratma və yoxlama (scripts/voice/yarat.py, sec.py): təsdiqlənmiş səslərin yarandığı paketlərin eyni versiyaları.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+torchaudio==2.11.1+cpu
+qwen-tts==0.1.1
+transformers==4.57.3
+accelerate==1.12.0
+huggingface_hub==0.36.2
+tokenizers==0.22.2
+faster-whisper==1.2.1
+praat-parselmouth==0.4.7
+librosa==1.0.1
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0

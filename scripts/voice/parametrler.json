@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+  "versiya": "fd4b254389122332181a7c3db7f27e918eec64e3",
+  "nümunə": {
+    "narrator": { "sha1": "784224a9aae47332dbd11d48faa9883a4ddfdd0b", "mətn": "Good morning. This is my friend. Coffee, please. Thank you, see you later." },
+    "mascot": { "sha1": "c8efb622dcb8ed1f6b0f7cc262eefad756274a74", "mətn": "Hello! I'm fine, thanks. And you?" },
+    "girl": { "sha1": "1c089cc271ed45a35742c54dcd917bf8ea0dc9fa", "mətn": "Hi! Nice to meet you. How are you? I am fine, thank you." },
+    "boy": { "sha1": "c5102b322495d8fd48db519f505e2923225b21aa", "mətn": "Hello! How are you? I am fine, thanks. This is my friend." },
+    "friend": { "sha1": "ec4901b5fae8c259c8f7ceeed155e3b485116540", "mətn": "Hi! I am from the USA. Nice to see you again. See you later!" },
+    "strangerF": { "sha1": "e15188fba7a8ff300d84d80194865753729cdc1a", "mətn": "Hello, what would you like? A small coffee? That is three dollars, please." }
+  },
+  "yaratma": { "toxumlar": [41, 42, 43, 44], "dəstə": 12, "max_new_tokens": 160 },
+  "temp": { "mascot": 0.94, "girl": 0.9, "boy": 0.9, "friend": 0.85, "narrator": 0.94, "strangerF": 0.92 },
+  "uzun cümlə": 0.88,
+  "ən çox hərf/s": [[5, 14.2], [3, 17]],
+  "ən az temp": 0.75,
+  "fasilə": [0.2, 0.5],
+  "h": { "hədəf": -23, "ən çox": 12 }
+}
