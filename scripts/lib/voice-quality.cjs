@@ -56,11 +56,31 @@ function same(heard, text) {
   return [true, false].some(whole => { const h = norm(heard, whole), t = norm(text, whole); return h === t || h.replace(/ /g, '') === t.replace(/ /g, ''); });
 }
 
+/**
+ * İki nitq tanıyan (25 Dek 2026). Birinci (Whisper) rəqəmi, işarəni və tək sözü öz bildiyi kimi yazır: “eight, six twenty” → “8620”, “dot” → “.”,
+ * yumşaq t ilə “coat is” → “code is”. İkinci (wav2vec2) yalnız səsləri hərf-hərf yazır, dil bilgisi işlətmir. Birinci fərqli yazanda cümlə
+ * yalnız ikincinin yazdığı mətnlə hərf-hərf eynidirsə və birincinin fərqi rəqəm yazılışıdırsa, ya da bir sözdürsə, düz sayılır.
+ */
+function reads(m) {
+  if (same(m.esit || '', m.metn)) return true;
+  if (!m.herf || !same(m.herf, m.metn)) return false;
+  const h = plain(unmark(m.esit || '', true)).split(' ').filter(Boolean), t = plain(unmark(m.metn, true)).split(' ').filter(Boolean);
+  if (t.length === 1) return h.join('').length <= 1;                                       // “n” — an, “.” — dot; başqa söz (“and”) yox
+  if (h.length === t.length && t.filter((w, i) => w !== h[i]).length <= 1) return true;
+  const digits = s => { // sözlə yazılan saylar rəqəmə: “six twenty” → 620
+    let t = marks(s).toLowerCase().replace(/\bokay\b/g, 'ok').replace(/-/g, ' ');
+    for (const [k, w] of Object.entries(TENS)) t = t.replace(new RegExp(`\\b${w}(?: (${ONES.slice(1, 10).join('|')}))?\\b`, 'g'), (_, o) => `${k}${o ? ONES.indexOf(o) : 0}`);
+    ONES.forEach((w, n) => { t = t.replace(new RegExp(`\\b${w}\\b`, 'g'), String(n)); });
+    return t.replace(/[^a-z0-9]/g, '');
+  };
+  return /\d{3}/.test(m.esit) && digits(m.esit) === digits(m.metn);                          // “8620” = eight, six twenty
+}
+
 /** Bir faylın problemləri: [bənd, izah] */
 function problemsOf(m) {
   const out = []; const add = (k, t) => out.push([k, t]);
   const words = m.metn.split(/\s+/).length; const L = LIMIT;
-  if (!same(m.esit || '', m.metn)) add('söz', `nitq tanıyan “${m.esit}” eşidir`);
+  if (!reads(m)) add('söz', `nitq tanıyan “${m.esit}” eşidir`);
   if (/^h(?!our|onest)/i.test(m.metn) && !/^(?:H\b|HD\b)/.test(m.metn) /* H hərfinin adı “aitch”dir: nəfəsli h yoxdur (25 Dek 2026) */ && (!m.H || m.H.ms < L.h.ms || m.H.eh < L.h.eh)) add('h', `əvvəldəki H aydın deyil (${m.H ? `${m.H.ms} ms, əminlik ${m.H.eh}` : 'ölçülməyib'})`);
   const pace = L.suret.find(([n]) => words >= n); if (pace && m.suret > pace[1]) add('sürət', `${words} sözlü cümlə ${m.suret} hərf/s deyilir, hədd ${pace[1]}`);
   if (m.nefes !== undefined && m.nefes > L.nefes) add('nəfəs', `cümlələr arasında səs var (${m.nefes} dB, hədd ${L.nefes})`);
@@ -116,4 +136,4 @@ function setProblems(lines, lock, shaOf, olcu, istisna = {}) {
   for (const id of Object.keys(lock)) if (!need.has(id)) errors.push(`${id} — kiliddə artıq səs var: bölmədə bu sətir yoxdur (“${lock[id].metn}”)`);
   return { errors, used };
 }
-module.exports = { ROOT, NAMES, INTRO, WHO, LIMIT, LOCKS, readJson, same, problemsOf, whoProblems, lockFile, audioPath, setProblems, sha, bare };
+module.exports = { ROOT, NAMES, INTRO, WHO, LIMIT, LOCKS, readJson, same, reads, problemsOf, whoProblems, lockFile, audioPath, setProblems, sha, bare };

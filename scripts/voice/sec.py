@@ -24,6 +24,7 @@ from yarat import key
 
 P = json.load(open(os.path.join(HERE, 'parametrler.json'), encoding='utf-8'))
 COMMA, LIST = [json.load(open(os.path.join(HERE, 'qaydalar.json'), encoding='utf-8'))['fasile'][k] - .04 for k in ('vergul', 'siyahi')]
+LISTED = re.compile(r'\b(?:[A-Z]|zero|one|two|three|four|five|six|seven|eight|nine), (?=(?:double )?(?:[A-Z]\b|zero\b|one\b|two\b|three\b|four\b|five\b|six\b|seven\b|eight\b|nine\b))')   # hərf və rəqəm sırası; “Number nine, Here you are” sıra deyil
 RISE = {'sorry', 'yes', 'no', 'ok', 'and you', 'lamir', 'ilora', 'tessa', 'bili', 'nora'}
 sents = lambda t: [x.strip() for x in re.findall(r'[^.?!]+[.?!]?', t.replace('Mr.', 'Mr').replace('Ms.', 'Ms')) if x.strip()]
 
@@ -91,8 +92,8 @@ def finish(a, role, say, dst):
         for s, x in zip(S[1:], A[1:]):
             if s[0] == 'H': a = h_boost(a, float(x[0]))
     t = tempo_of(role, say, sum(y - x for x, y in A)); out = [a[:int(A[0][1] * SR)]]; lo, hi = [v * t for v in P['fasilə']]
-    if len(S) == 1 and not re.search(r'\b(?:[A-Z]|zero|one|two|three|four|five|six|seven|eight|nine), ', say): hi = min(hi, COMMA * t)
-    elif re.search(r'\b(?:[A-Z]|zero|one|two|three|four|five|six|seven|eight|nine), ', say): hi = min(hi, LIST * t)  # hərf və rəqəm sırası: öz həddi
+    if len(S) == 1 and not LISTED.search(say): hi = min(hi, COMMA * t)
+    elif LISTED.search(say): hi = min(hi, LIST * t)  # hərf və rəqəm sırası: öz həddi
     # bir cümlənin içi: vergül fasiləsi axın həddini keçmir (24 Dek 2026: 0,5 s-ə qədər qalırdı); hərf və rəqəm sırası ayrıdır
     for i, ((x0, y0), (x1, y1)) in enumerate(zip(A[:-1], A[1:])):
         g = a[int(y0 * SR):int(x1 * SR)].copy(); L = len(g) / SR

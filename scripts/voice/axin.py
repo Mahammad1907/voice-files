@@ -21,14 +21,26 @@ def words_of(text):
     return [(w, p.strip()[:1]) for w, p in re.findall(r"([A-Za-z][A-Za-z'’\-]*)([^A-Za-z]*)", text)]
 
 
-def align(a, words):
-    """hər sözün (başlanğıc, son, əminlik) — saniyə; mətn səsə sığmırsa None"""
-    import librosa, torch, torchaudio.functional as F
+def model():
+    import torch
     from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
     if 'm' not in _m:
         torch.set_num_threads(1)
         _m['p'] = Wav2Vec2Processor.from_pretrained(MODEL, revision=REV); _m['m'] = Wav2Vec2ForCTC.from_pretrained(MODEL, revision=REV).eval(); _m['v'] = _m['p'].tokenizer.get_vocab()
-    V = _m['v']; x = librosa.resample(np.pad(a, int(.2 * SR)).astype('float32'), orig_sr=SR, target_sr=16000); x = (x - x.mean()) / (x.std() + 1e-7)
+
+
+def literal(a):
+    """eşidilən səslər hərf-hərf, dil bilgisi olmadan (“THIS COAT IS CHEAPER”)"""
+    import librosa, torch
+    model(); x = librosa.resample(np.asarray(a).astype('float32'), orig_sr=SR, target_sr=16000); x = (x - x.mean()) / (x.std() + 1e-7)
+    with torch.no_grad(): L = _m['m'](torch.tensor(x)[None]).logits
+    return _m['p'].batch_decode(L.argmax(-1))[0]
+
+
+def align(a, words):
+    """hər sözün (başlanğıc, son, əminlik) — saniyə; mətn səsə sığmırsa None"""
+    import librosa, torch, torchaudio.functional as F
+    model(); V = _m['v']; x = librosa.resample(np.pad(a, int(.2 * SR)).astype('float32'), orig_sr=SR, target_sr=16000); x = (x - x.mean()) / (x.std() + 1e-7)
     with torch.no_grad(): L = _m['m'](torch.tensor(x)[None]).logits.log_softmax(-1)
     ids, spans = [], []
     for w in words:

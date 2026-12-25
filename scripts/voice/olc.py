@@ -189,6 +189,7 @@ def measure(path, role, text):
         if who: m['ad'] = name_shape(a, role, ph, who)
     own, other, who = likeness(a, role); m['kim'] = dict(oz=own, basqa=other, rol=who)
     m['esit'] = heard(a16)
+    import axin; m['herf'] = axin.literal(a)   # ikinci tanıyan: hərf-hərf (voice-quality.cjs reads)
     return m
 
 
