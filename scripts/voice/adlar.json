@@ -1,11 +1,12 @@
 {
+  "qayda": "Personaj adları hər səsdə eyni deyilir (sahib, 22 Dek 2026). “modelə” — səs modelinə verilən yazılış (ekrandakı mətn dəyişmir), “eşidilən” — nitq tanıyanın bu ad üçün verdiyi düzgün yazılışlar.",
   "İlora": { "ipa": "ɪˈlɔːrə", "oxunuş": "i-LO-ra", "manifestdə": "Ilora", "modelə": "Eelora", "eşidilən": ["ilora", "elora", "eleora", "ellora", "elaura", "ilaura"], "səhv": "a-LO-ra" },
   "Lamir": { "ipa": "ləˈmɪr", "oxunuş": "la-MİR", "manifestdə": "Lamir", "modelə": "Lameer", "eşidilən": ["lamir", "lemire", "lameer", "lamere", "lamire", "lemir", "lemere", "lamier", "lamear"], "səhv": "la-MEY, r deyilmir" },
   "Tessa": { "ipa": "ˈtɛsə", "oxunuş": "TES-sa", "manifestdə": "Tessa", "modelə": "Tessa", "eşidilən": ["tessa", "tesa"], "səhv": "" },
   "Bili": { "ipa": "ˈbiːli", "oxunuş": "Bİ-li", "manifestdə": "Beelee", "modelə": "Beelee", "eşidilən": ["bili", "beelee", "bealee", "bealeigh", "billy", "beely", "bealy", "beeley", "beelie"], "səhv": "" },
   "Nora": { "ipa": "ˈnɔːrə", "oxunuş": "NO-ra", "manifestdə": "Nora", "modelə": "Nora", "eşidilən": ["nora", "norah"], "səhv": "" },
   "təqdim": {
-    "girl|Hi. This is Tessa.": "icazəli",
-    "boy|Hello. This is Ilora.": "icazəli"
+    "girl|Hi. This is Tessa.": "Dərs 3 v3b1d3_c08: İlora Tessanı tanış edir, tapşırıq “kimi təqdim edir?” soruşur.",
+    "boy|Hello. This is Ilora.": "Dərs 3 v3b1d3_c08 (təkrar): Lamir İloranı tanış edir, tapşırıq “kimi təqdim edir?” soruşur."
   }
 }

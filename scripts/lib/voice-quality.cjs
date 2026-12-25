@@ -1,3 +1,7 @@
+// Səs keyfiyyəti qaydaları (sahib, 22 Dek 2026 — daimi, hər bölmə; docs/SESLENDIRME.md “Səs keyfiyyəti qaydaları”).
+// scripts/voice/olc.py hazır faylı ölçür (<qovluq>/olcu.json), qərarı bu fayl verir. Hədlər sahibin öz rəyi ilə tarazlanıb:
+// Bölmə 1-in 267 səsini dinlədi, 9-unu irad tutdu (H, sürət, vurğu, nəfəs) — hədlər həmin 9-u tutur.
+// Hədd yumşaldılmır: səs yenidən yaradılır, ya da istisna.json-a səbəbi ilə yazılır: sahib dinləyib saxlayıb və ya nitq tanıyan tək sözü ayıra bilmir (sübutu ilə, sahibə göstərilir).
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -21,23 +25,27 @@ const LIMIT = {
   ilora: 2000, lamir: { f2: 1850, r: .15 }, // adın saiti (F2, Hz) və Lamirin r-i (F3-ün düşməsi)
 };
 const plain = s => s.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
-const SAME = { em: 'm', too: 'two', to: 'two', oh: 'zero', goodnight: 'good night', okay: 'ok', 'o k': 'ok', 'good bye': 'goodbye', high: 'hi', bye: 'bye', by: 'bye', buy: 'bye', no: 'no', know: 'no' };
+const SAME = { em: 'm', too: 'two', to: 'two', oh: 'zero', goodnight: 'good night', okay: 'ok', 'o k': 'ok', 'good bye': 'goodbye', high: 'hi', bye: 'bye', by: 'bye', buy: 'bye', no: 'no', know: 'no',
+  for: 'four', see: 'c', you: 'u', why: 'y', jay: 'j', tea: 't', tee: 't', dee: 'd', en: 'n', sun: 'son', meat: 'meet', miz: 'ms', blonde: 'blond' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
-
+const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety' };
+const inWords = g => (g[0] === '0' || g.length > 2 ? null : +g < 20 ? ONES[+g] : TENS[g[0]] + (g[1] === '0' ? '' : ` ${ONES[+g[1]]}`));
+/** Nitq tanıyan rəqəm və ünvanı işarə ilə yazır (“555-0187”, “N9”, “hello@example.com”), mətndə isə sözlə durur. `whole`: 13 — thirteen, yoxsa one three */
 const unmark = (s, whole) => s.replace(/@/g, ' at ').replace(/\.(?=com\b)/gi, ' dot ')
-  .replace(/\d+/g, g => ` ${whole && g.length < 3 && +g < 20 && g[0] !== '0' ? ONES[+g] : [...g].map(d => ONES[+d]).join(' ')} `);
-
+  .replace(/\d+/g, g => ` ${whole && inWords(g) ? inWords(g) : [...g].map(d => ONES[+d]).join(' ')} `);
+/** Eşidilən cümlə yazılanla eynidirmi: adlar adlar.json-dakı yazılışlarla, səsi eyni sözlər (bye/buy, OK/okay) bir sayılır. */
 function same(heard, text) {
   const norm = (s, whole) => {
     let t = ` ${plain(unmark(s, whole))} `;
     for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `);
     for (const [a, b] of Object.entries(SAME)) t = t.replaceAll(` ${a} `, ` ${b} `);
+    t = t.replace(/ double ([a-z]|zero|one|two|three|four|five|six|seven|eight|nine)(?= )/g, ' $1 $1'); // “double R” nitq tanıyanda “R-R” yazılır (24 Dek 2026)
     return t.trim();
   };
   return [true, false].some(whole => { const h = norm(heard, whole), t = norm(text, whole); return h === t || h.replace(/ /g, '') === t.replace(/ /g, ''); });
 }
 
-
+/** Bir faylın problemləri: [bənd, izah] */
 function problemsOf(m) {
   const out = []; const add = (k, t) => out.push([k, t]);
   const words = m.metn.split(/\s+/).length; const L = LIMIT;
@@ -57,7 +65,7 @@ function problemsOf(m) {
   return out;
 }
 
-
+/** Kim kimin adını deyir: öz adını yalnız özü deyir; başqasını təqdim edən cümlə yalnız tapşırıq bunu istəyəndə (səbəbi ilə) qalır. */
 function whoProblems(role, say, intro = {}) {
   const me = WHO[role]; const m = say.match(new RegExp(`\\b(I'm|I am|My name is|My name's|This is|It's) (${Object.values(NAMES).map(v => v['manifestdə']).join('|')})\\b`));
   if (!me || !m || m[2] === NAMES[me]?.['manifestdə']) return [];
@@ -65,15 +73,17 @@ function whoProblems(role, say, intro = {}) {
   return [['kimlik', `${me} özünü başqasının adı ilə təqdim edir: “${say}”`]];
 }
 
-
+/** Eyni səsin yazılış variantları: böyük hərf, nöqtə, apostrof fərqi; sual ayrı səsdir */
 const bare = t => t.replace(/’/g, "'").replace(/[.!,\s]+$/, '').toLowerCase();
 const sha = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex');
 const LOCKS = path.join(ROOT, 'audio', 'v3-voices');            // <dil>-b<bölmə>.json: hər səsin mənşəyi və kilidi
 const lockFile = (lang, unit) => path.join(LOCKS, `${lang}-b${unit}.json`);
-
+/** Səs faylının yeri: tətbiqin içində, yoxsa yüklənən bölmədə */
 const audioPath = (id, lang, unit) => [path.join(ROOT, 'assets', 'audio', `${id}.m4a`), path.join(ROOT, 'audio-remote', lang, `v3-unit${unit}`, `${id}.m4a`)].find(f => fs.existsSync(f));
 
-
+/** Bir bölmənin səsləri: lines — bölmənin çaldığı hər sətir ({id, role, say}), lock — kilid ({id: {rol, metn, cehd, sha1, tesdiq?}}),
+ *  shaOf(id) — tətbiqdəki faylın indiki sha1-i, olcu — ölçülər (sha1-ə görə), istisna — səbəbi yazılmış istisnalar.
+ *  Sahibin dinləyib təsdiqlədiyi səs (tesdiq: tarix) hədlərlə yenidən mühakimə olunmur, amma dəyişdirilə də bilməz. */
 function setProblems(lines, lock, shaOf, olcu, istisna = {}) {
   const errors = []; const used = new Set(); const need = new Set(lines.map(e => e.id)); const twins = new Map();
   for (const e of lines) {
@@ -95,4 +105,4 @@ function setProblems(lines, lock, shaOf, olcu, istisna = {}) {
   for (const id of Object.keys(lock)) if (!need.has(id)) errors.push(`${id} — kiliddə artıq səs var: bölmədə bu sətir yoxdur (“${lock[id].metn}”)`);
   return { errors, used };
 }
-module.exports = { ROOT, NAMES, WHO, LIMIT, LOCKS, readJson, same, problemsOf, whoProblems, lockFile, audioPath, setProblems, sha, bare };
+module.exports = { ROOT, NAMES, INTRO, WHO, LIMIT, LOCKS, readJson, same, problemsOf, whoProblems, lockFile, audioPath, setProblems, sha, bare };

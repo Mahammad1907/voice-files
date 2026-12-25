@@ -1,10 +1,22 @@
 #!/usr/bin/env python3
+"""Səs keyfiyyəti ölçüləri (sahib, 22 Dek 2026 — daimi; qaydalar: docs/SESLENDIRME.md “Səs keyfiyyəti qaydaları”).
+
+Hazır səs faylını ölçür və <qovluq>/olcu.json yazır; qiymət vermir — hədlərə görə qərarı scripts/check-voice-quality.cjs verir.
+Fayl dəyişəndə (sha1) yenidən ölçülür, dəyişməyənin ölçüsü qalır.
+
+  python3 scripts/voice/olc.py audio/qwen3-b1              — ölçülməmiş fayllar
+  python3 scripts/voice/olc.py audio/qwen3-b1 --pay 0/3    — üçdə biri (üç proses yanaşı işləyə bilər), sonra --yig
+  python3 scripts/voice/olc.py audio/qwen3-b1 --yig        — payları olcu.json-a yığ
+
+Qovluqda: <id>.m4a və siyahi.json {id: {rol, metn}}. Lazımdır: ffmpeg və numpy, scipy, praat-parselmouth, torch, transformers,
+faster-whisper (hamısı pulsuz, kompüterdə işləyir; quraşdırma: scripts/voice/README.md).
+"""
 import glob, hashlib, json, os, re, subprocess, sys
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import numpy as np, parselmouth
 from scipy.signal import butter, sosfiltfilt
 
-ROOT = os.environ.get('SES_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.environ.get('KOK') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SR = 24000
 VOWELS = set('ə ʌ ɐ a ɑ aː ɑː æ ɛ e eː eɪ ɪ i iː ᵻ ɔ ɔː oː oʊ o u uː ʊ ɚ ɪɹ ɔːɹ oːɹ ɑːɹ aɪ aʊ ʉ'.split())
 FORMANT = dict(boy=5000, mascot=5000)  # ən yüksək formant (Hz): kişi səsi 5000, qadın 5500
@@ -34,6 +46,9 @@ def loudness(path):
         return float(d['input_i']), float(d['input_tp'])
     v = one(0)
     return v if v[0] > -70 else one(3)
+
+
+# ── nitq hissələri və fasilələr ──
 def islands(d, h, gap=.10, below=30):
     on = np.where(d > d.max() - below)[0]
     out = [[on[0], on[0]]]
@@ -41,6 +56,13 @@ def islands(d, h, gap=.10, below=30):
         if (j - out[-1][1]) * h > gap: out.append([j, j])
         else: out[-1][1] = j
     return [(x * h, y * h + .02) for x, y in out]
+
+
+def no_tail(p, h):
+    """sözün sönən sonu (“five” — v) nəfəs deyil: boşluğun əvvəlində fasiləsiz enən hissə (ən çox 0,1 s) atılır. Nəfəs enib yenidən qalxır, ona görə qalır (25 Dek 2026)"""
+    k = 0
+    while k + 1 < len(p) and k * h < .1 and p[k + 1] < p[k] - .2: k += 1
+    return p[k:]
 
 
 def onset_h(a):
@@ -56,6 +78,9 @@ def onset_h(a):
         if x < -45: break
         n += 1
     return dict(ms=n * 10, db=int(max(trace[-1 - n:-1], default=-99)), iz=trace[-9:])
+
+
+# ── fonem tanıyan: eyni səsin nümunəsi qabağa qoyulur ki, model dili və səsi tanısın ──
 _m = {}
 def phonemes(a16, role):
     import torch, librosa
@@ -101,6 +126,9 @@ def name_shape(a, role, ph, who):
     if len(ix) < 4: return None
     pk = ix[np.argmax(f2[ix])]; near = ix[(ix >= pk - 3) & (ix <= pk + 3)]
     return dict(ad=who, F2=int(np.median(f2[near])), sait=seq[hit[0]])
+
+
+# ── kimin səsidir: 6 personajın təsdiqlənmiş nümunə səsi ilə müqayisə ──
 CAST = ('narrator', 'mascot', 'girl', 'boy', 'friend', 'strangerF')
 def voiceprint(a):
     import torch, librosa, onnxruntime, torchaudio.compliance.kaldi as kaldi
@@ -132,7 +160,7 @@ def heard(a16):
 def measure(path, role, text):
     import librosa
     a = load(path); a16 = librosa.resample(a.astype('float32'), orig_sr=SR, target_sr=16000); d, h = env(a); top = d.max(); A = islands(d, h)
-    pause = [d[int((x[1] + .03) / h):int((y[0] - .09) / h)] - top for x, y in zip(A, A[1:])]; pause = [p for p in pause if len(p) > 3]
+    pause = [no_tail(d[int((x[1] + .03) / h):int((y[0] - .09) / h)] - top, h) for x, y in zip(A, A[1:])]; pause = [p for p in pause if len(p) > 3]
     talk = sum(y - x for x, y in A); X, F = pitch(a); f = F[F > 0]; st = 12 * np.log2(f / np.median(f)); loud = d[d > top - 25]; lufs, tp = loudness(path)
     on = np.where(d > top - 40)[0]
     m = dict(sha1=hashlib.sha1(open(path, 'rb').read()).hexdigest(), rol=role, metn=text, uzun=round(len(a) / SR, 2), danisiq=round(talk, 2),

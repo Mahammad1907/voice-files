@@ -1,22 +1,48 @@
 #!/usr/bin/env python3
-import hashlib, json, os, random, sys, time
+"""Yeni replikaları təsdiqlənmiş nümunə səslərlə yaradır (sahib, 22 Dek 2026 — daimi; pulsuz, kompüterdə işləyir).
+
+  python3 scripts/voice/yarat.py <siyahi.json> <cəhdlər qovluğu> [toxumlar: 41,42,43]
+
+siyahi.json: [{role, say}]. Hər (rol, mətn) üçün hər toxumla bir cəhd: <açar>__<toxum>.wav; mövcud fayl yenidən yaradılmır.
+Parametrlər: parametrler.json (dəyişdirilmir). Nümunə səsin faylı dəyişibsə dayanır: personajın səsi başqa olardı.
+"""
+import hashlib, json, os, random, re, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.environ.get('SES_ROOT') or os.path.dirname(os.path.dirname(HERE))
+ROOT = os.environ.get('KOK') or os.path.dirname(os.path.dirname(HERE))
 
 
 def key(role, say):
     return role + '_' + hashlib.sha1(say.encode()).hexdigest()[:10]
 
 
+LETTERS = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ay bee see dee ee eff gee aitch eye jay kay el em en oh pee cue ar ess tee you vee double-u ex why zee'.split()))
+
+
+def letters(s):
+    """24 Dek 2026 sınağı: cümlə tək hərflə başlayanda (“T, O, M…”) model ilk hərfi udurdu, “Ms.” isə “inz” kimi çıxırdı —
+    hər cəhddə. Cümlənin əvvəlindəki hərf sırası hərfin adı ilə (“Tee, oh, em”), “Ms.” “Miz” kimi verilir; ekran mətni dəyişmir."""
+    s = re.sub(r'\bMs\. ?', 'Miz ', s)
+    def row(m):
+        w = re.sub(r'\b[A-Z]\b', lambda x: LETTERS[x.group(0)], m.group(2)); return m.group(1) + w[0].upper() + w[1:]
+    return re.sub(r'(^|[.?!] )([A-Z](?:, (?:double )?[A-Z]\b)+)', row, s)
+
+
 def spoken(s, names):
     """modelə verilən yazılış: adlar adlar.json-dakı “modelə” kimi; tək söz böyük hərflə və nöqtə ilə (sakit deyilir)"""
-    s = s.strip()
+    s = letters(s.strip())
     for v in names.values(): s = s.replace(v['manifestdə'], v['modelə'])
     return s if len(s.split()) > 1 else s[0].upper() + s[1:].rstrip('.') + '.'
 
 
+def icaze(siyahi):
+    """Mənbə yoxlaması (sahib, 23 Dek 2026): siyahı yalnız `node scripts/source-check.cjs ses N siyahi.json` ilə, mətn tam yoxlanandan sonra yaranır"""
+    p = siyahi + '.icaze'; sha = hashlib.sha256(open(siyahi, 'rb').read()).hexdigest()
+    if not os.path.exists(p) or json.load(open(p, encoding='utf-8')).get('sha256') != sha: sys.exit('SƏSLƏNDİRMƏ BAĞLIDIR: bu siyahı mənbə yoxlamasından keçməyib və ya sonra dəyişib — node scripts/source-check.cjs ses <bölmə> ' + siyahi)
+
+
 if __name__ == '__main__':
+    icaze(sys.argv[1])
     import numpy as np, soundfile as sf, torch
     from qwen_tts import Qwen3TTSModel
     P = json.load(open(os.path.join(HERE, 'parametrler.json'), encoding='utf-8')); NAMES = {k: v for k, v in json.load(open(os.path.join(HERE, 'adlar.json'), encoding='utf-8')).items() if isinstance(v, dict) and 'modelə' in v}
@@ -24,6 +50,7 @@ if __name__ == '__main__':
     seeds = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else P['yaratma']['toxumlar']; wav = lambda r: os.path.join(ROOT, 'assets', 'voices', f'{r}.wav')
     for r, v in P['nümunə'].items():
         if hashlib.sha1(open(wav(r), 'rb').read()).hexdigest() != v['sha1']: sys.exit(f'{r}: nümunə səs təsdiqlənmiş fayl deyil ({wav(r)}) — dayandım.')
+    # bfloat16 is quick only where the processor has it; elsewhere it is emulated (22 Dec 2026: 500 s a batch instead of 60)
     quick = any(f in open('/proc/cpuinfo').read() for f in ('avx512_bf16', 'amx_bf16')); print('float', 16 if quick else 32, flush=True)
     m = Qwen3TTSModel.from_pretrained(P['model'], revision=P['versiya'], device_map='cpu', dtype=torch.bfloat16 if quick else torch.float32, low_cpu_mem_usage=True)   # 16 GB machine: never two copies at load
     voice = {r: m.create_voice_clone_prompt(ref_audio=wav(r), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in P['nümunə'].items()}

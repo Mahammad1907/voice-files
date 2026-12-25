@@ -1,4 +1,19 @@
 #!/usr/bin/env python3
+"""Lesson audio, step 3–5 of docs/SESLENDIRME.md (5 Dec 2026).
+
+Takes the .wav files made in Colab (colab/ses_yarat.ipynb) and writes assets/audio/<id>.m4a:
+  1. silence and breath noise at the start and the end are cut (a tap plays at once): below -40 dB over 30 ms,
+     0.08 s kept at the start and 0.1 s at the end so no sound is clipped;
+  2. every file gets the same loudness, -16 LUFS: the loudness is measured (ffmpeg loudnorm, pass 1; a clip shorter
+     than the 0.4 s meter window is measured played 4 times in a row) and one plain gain is applied, so the voice is not
+     pumped; when a peak would pass -1 dBTP a fast limiter takes off at most 6 dB, beyond that the gain is lowered;
+     the finished .m4a is measured again and made quieter if AAC pushed a peak over -1 dBFS;
+  3. mono AAC .m4a, 44.1 kHz (plays on iPhone and Android): 96 kbps since 5 Dec 2026 (64 kbps before; less hiss).
+  0. first each role is slowed to ~140 words a minute (TEMPO, rubberband: pitch unchanged).
+
+Usage: python3 scripts/process-audio.py <folder with wav/ and audio_manifest.json> [--only id1,id2]
+Needs ffmpeg. Prints a short report; files whose loudness could not reach -16 LUFS are listed.
+"""
 import json
 import os
 import re
@@ -9,11 +24,20 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.environ.get('AUDIO_OUT') or os.path.join(ROOT, 'assets', 'audio')
+# Speed per role (5 Dec 2026, user: “too fast”). The model speaks at ~170–230 words a minute; A1 learners need ~140;
+# at 140 the user found it too slow (5 Dec), so ~155 for narrator and strangers.
+# rubberband slows the voice down without changing its pitch. 1 = as generated.
+# DNSMOS check (5 Dec): girl/boy/friend at 0.7–0.78 lost clarity (signal 2.95 → 2.14 for boy); at ~0.9 nothing is lost,
+# so they are slowed only a little (user's choice) — the 0.75x button in the app is for slower listening.
+# New İlora / Lamir / Tessa voices (5 Dec 2026): DNSMOS of their lines drops below tempo 0.85 (girl 2.70 → 2.47 at 0.85),
+# so girl/boy 0.9 and friend 0.85 (Tessa speaks fastest).
 TEMPO = {'mascot': 0.94, 'girl': 0.90, 'boy': 0.90, 'friend': 0.85, 'narrator': 0.94, 'strangerF': 0.92, 'strangerM': 0.85, 'strangerM2': 0.85}
 if os.environ.get('AUDIO_TEMPO'):
     TEMPO = {role: float(os.environ['AUDIO_TEMPO']) for role in TEMPO}
 TARGET = -16.0
 PEAK = -1.0
+# Cut by loudness over 30 ms (rms), not by single samples: Chirp 3 HD wavs start with ~0.5 s of breath/noise at
+# about -44 dB, which a -50 dB sample-peak cut kept (6 Dec 2026: files were ~40% longer than speech).
 TRIM = ('silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.08:detection=rms:window=0.03,'
         'areverse,silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.1:detection=rms:window=0.03,areverse')
 
@@ -57,6 +81,7 @@ def process(src, dst, role=''):
     limited = over > MAX_LIMIT
     if limited:
         gain -= over - MAX_LIMIT
+    # AAC can add a little to a peak: the finished file is measured, and if it passes -1 dBFS it is made again quieter.
     for _ in range(4):
         chain = f'{TRIM},volume={gain:.2f}dB' + (f',{LIMITER}' if peak + gain > PEAK else '')
         subprocess.run(['ffmpeg', '-hide_banner', '-v', 'error', '-y', '-i', src, '-af', chain,
@@ -67,6 +92,8 @@ def process(src, dst, role=''):
             break
         gain -= out - PEAK + 0.2
         limited = True
+    # The finished file's own loudness (15 Dec 2026: 134 files had come out at -18 … -21.9 LUFS unnoticed; the report
+    # showed only the loudness of the source, before the gain — scripts/relevel-audio.py fixed them).
     final = measure(dst)[0]
     if final == float('-inf') or final < -70:
         final = measure(dst, loops=3)[0]

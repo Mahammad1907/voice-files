@@ -1,0 +1,78 @@
+{
+ "qeyd": "Adların, nömrələrin və xüsusi yazılışların səs bazası (sahib, 24 Dek 2026). İngilis sözlərinin tələffüzü src/data/pronunciation/en.json-dadır, personaj adları adlar.json-dadır: burada təkrarlanmır. hal: “təsdiqli” — sahibin təsdiqlədiyi səsdə var; “mənbə” — açılmış lüğət səhifəsi ilə yoxlanıb; “gözləyir” — səsi hələ təsdiqlənməyib və bu adlı hər səs insan siyahısına düşür.",
+ "adlar": {
+  "Hasanova": {
+   "oxunuş": "ha-SA-no-va",
+   "modelə": "Hasanova",
+   "hal": "gözləyir"
+  },
+  "Aliyev": {
+   "oxunuş": "a-Lİ-yev",
+   "modelə": "Aliyev",
+   "hal": "gözləyir"
+  },
+  "Leyla": {
+   "oxunuş": "LEY-la",
+   "modelə": "Leyla",
+   "hal": "gözləyir"
+  },
+  "Kamran": {
+   "oxunuş": "kam-RAN",
+   "modelə": "Kamran",
+   "hal": "gözləyir"
+  },
+  "Baku": {
+   "oxunuş": "ba-KU",
+   "modelə": "Baku",
+   "hal": "gözləyir"
+  }
+ },
+ "omoqraf": {
+  "read": "indiki zaman /riːd/, keçmiş zaman /red/ — A1-də yalnız indiki zaman",
+  "live": "yaşamaq /lɪv/; canlı (yayım) /laɪv/",
+  "close": "bağlamaq /kloʊz/; yaxın /kloʊs/",
+  "use": "işlətmək /juːz/; istifadə (isim) /juːs/",
+  "present": "hədiyyə /ˈprez.ənt/; təqdim etmək /prɪˈzent/",
+  "minute": "dəqiqə /ˈmɪn.ɪt/; çox kiçik /maɪˈnuːt/",
+  "record": "isim /ˈrek.ɚd/; yazmaq (feil) /rɪˈkɔːrd/",
+  "wind": "külək /wɪnd/; burmaq /waɪnd/",
+  "tear": "göz yaşı /tɪr/; cırmaq /ter/",
+  "lead": "aparmaq /liːd/; qurğuşun /led/"
+ },
+ "omoqraf_menbe": {
+  "read": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/read",
+   "tarix": "2026-12-23"
+  },
+  "live": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/live",
+   "tarix": "2026-12-23"
+  },
+  "close": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/close",
+   "tarix": "2026-12-23"
+  },
+  "use": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/use",
+   "tarix": "2026-12-23"
+  },
+  "present": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/present",
+   "tarix": "2026-12-23"
+  },
+  "minute": {
+   "url": "https://dictionary.cambridge.org/dictionary/english/minute",
+   "tarix": "2026-12-23"
+  }
+ },
+ "yazilis": {
+  "telefon": "rəqəm-rəqəm: 555-0187 → five five five, zero one eight seven (scripts/build-audio-manifest.cjs sayNumbers)",
+  "kod": "N9 → N, nine",
+  "e-poçt": "@ → at, .com → dot com",
+  "saat": "7:30 kimi rəqəm yazısı modelə getmir: mətn sözlə yazılır (seven thirty); əks halda siyahı dayanır",
+  "qiymət": "$ və ₼ işarəsi modelə getmir: sözlə yazılır (five dollars)",
+  "qısaltma": "Mr. / Ms. / OK olduğu kimi; hərflənən qısaltma (USB, SMS) hərf-hərf",
+  "qısa forma": "I'm, it's, don't bütöv söz kimi; hərflənmir"
+ },
+ "omoqraf_qeyd": "omoqraf_menbe-də olmayan söz üçün səhifə hələ açılmayıb (bu sözlər A1-də işlənmir): işlənəndən əvvəl açılır."
+}

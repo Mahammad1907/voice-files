@@ -1,0 +1,54 @@
+{
+  "qeyd": "Səs qaydaları və hədləri (sahib, 24 Dek 2026; standart: docs/SES_STANDARTI.md). Hədd yumşaldılmır. Mənşə: “təsdiqli” — sahibin 22 Dek 2026-da dinləyib təsdiqlədiyi Bölmə 1 səslərinin ölçüsü və 24 Dek-də irad tutduğu nümunələr.",
+  "versiya": 1,
+  "cehd": 3,
+  "fasile": {
+    "izah": "Sözlər arasında ən uzun sükut (saniyə), sözün yeri yaradandan ayrı modellə tapılır (axin.py). Təsdiqli səslərdə işarəsiz yerdə ən çox 0,10, irad tutulanlarda 0,11 (Yes, please), 0,28 (Bili), 0,52 (Tessa).",
+    "isaresiz": 0.12,
+    "butov": 0.09,
+    "ad": 0.14,
+    "vergul": 0.25,
+    "siyahi": 0.45,
+    "cumle": 0.8
+  },
+  "butov": ["yes please", "no thanks", "no thank you", "yes thank you", "here you are", "you're welcome", "nice to meet you", "how are you", "see you tomorrow", "have a nice evening", "excuse me", "thank you", "see you later", "good evening", "good morning", "good night"],
+  "monoton": { "soz": 4, "en az": 4 },
+  "kesik": -20,
+  "qirpma": 2,
+  "dil": { "soz": 3, "en": 0.5 },
+  "toplu": { "en az setir": 12, "pay": 0.4 },
+  "suret": {
+    "izah": "Söz/dəqiqə sahibin verdiyi SINAQ diapazonudur, rəsmi CEFR norması deyil. Yalnız fasiləsiz 8+ sözlü sətirdə ölçülür; qısa ifadə, tək söz, rəqəm və hərfləmə ölçülmür. A1-də məcburi hədd təsdiqli hərf/saniyə qaydasıdır (scripts/lib/voice-quality.cjs).",
+    "soz": 8,
+    "A1": [100, 120], "A2": [120, 140], "B1": [140, 160], "B2": [150, 175]
+  },
+  "nov": {
+    "söz": { "ton": "enir", "suret": "ölçülmür", "nece": "ayrı söz: aydın, sakit, sonu udulmur" },
+    "hərfləmə": { "ton": "enir", "suret": "ölçülmür", "fasile": "siyahi", "nece": "hər hərf ayrı eşidilir, bərabər ritm" },
+    "rəqəm": { "ton": "enir", "suret": "ölçülmür", "fasile": "siyahi", "nece": "telefon nömrəsi qruplarla, hər rəqəm aydın" },
+    "saat-tarix": { "ton": "enir", "suret": "ölçülür", "nece": "saat və tarix bir vahid kimi" },
+    "qiymət": { "ton": "enir", "suret": "ölçülür", "nece": "məbləğ və valyuta birlikdə" },
+    "e-poçt": { "ton": "enir", "suret": "ölçülmür", "fasile": "siyahi", "nece": "“at” və “dot” aydın eşidilir" },
+    "sual": { "ton": "sual", "suret": "ölçülür", "nece": "is/do/can sualı qalxır, what/where sualı çox qalxmır" },
+    "salam": { "ton": "sərbəst", "suret": "ölçülür", "nece": "isti; ad salama bağlı deyilir" },
+    "təşəkkür": { "ton": "sərbəst", "suret": "ölçülür", "nece": "səmimi, bir nəfəsə" },
+    "üzr": { "ton": "sərbəst", "suret": "ölçülür", "nece": "yumşaq, kəskin yox" },
+    "xahiş": { "ton": "enir", "suret": "ölçülür", "nece": "nəzakətli; “please” cümləyə bağlıdır" },
+    "təəccüb": { "ton": "sərbəst", "suret": "ölçülür", "nece": "canlı, amma artıq aktyorluq yox" },
+    "qısa cavab": { "ton": "enir", "suret": "ölçülür", "nece": "bütöv, tez və təbii" },
+    "adi": { "ton": "enir", "suret": "ölçülür", "nece": "rahat danışıq, bir əsas vurğu" }
+  },
+  "yer": ["ifadə kartı", "diktor nümunəsi", "dialoq", "telefon", "elan", "dinləmə", "imtahan"],
+  "sebeb": {
+    "izah": "Cəhd keçməyəndə növbəti cəhddə nə dəyişir. “durğu” — modelə gedən mətndə həmin vergül götürülür (ekrandakı mətn dəyişmir). temperatur modelin öz parametridir (adi 0.9). 24 Dek sınağı: 0,7 temperatur “vurğu” və “kim” problemini azaltmadı (Bili 21→26, 27→28→29; İlora oxşarlığı 0,63→0,58→0,52), ona görə onlarda adi 0,9 qalır.",
+    "axın": { "durgu": true },
+    "monoton": { "temperatur": 1.0 },
+    "vurğu": {},
+    "ton": { "temperatur": 0.8 },
+    "sürət": { "temperatur": 0.8 },
+    "söz": { "temperatur": 0.7 },
+    "kim": {},
+    "dil": { "temperatur": 0.7 },
+    "nəfəs": { "temperatur": 0.8 }
+  }
+}

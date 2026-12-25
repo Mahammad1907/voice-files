@@ -1,4 +1,5 @@
 {
+  "qayda": "Sahibin təsdiqlədiyi səs parametrləri (22 Dek 2026): bütün gələcək bölmələrdə eynidir. Dəyişmək üçün sahibin ayrıca icazəsi lazımdır.",
   "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
   "versiya": "fd4b254389122332181a7c3db7f27e918eec64e3",
   "nümunə": {
@@ -9,7 +10,7 @@
     "friend": { "sha1": "ec4901b5fae8c259c8f7ceeed155e3b485116540", "mətn": "Hi! I am from the USA. Nice to see you again. See you later!" },
     "strangerF": { "sha1": "e15188fba7a8ff300d84d80194865753729cdc1a", "mətn": "Hello, what would you like? A small coffee? That is three dollars, please." }
   },
-  "yaratma": { "toxumlar": [41, 42, 43, 44], "dəstə": 12, "max_new_tokens": 160 },
+  "yaratma": { "toxumlar": [41, 42, 43], "dəstə": 12, "max_new_tokens": 160 },
   "temp": { "mascot": 0.94, "girl": 0.9, "boy": 0.9, "friend": 0.85, "narrator": 0.94, "strangerF": 0.92 },
   "uzun cümlə": 0.88,
   "ən çox hərf/s": [[5, 14.2], [3, 17]],

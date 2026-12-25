@@ -1,8 +1,18 @@
 #!/usr/bin/env python3
-import glob, importlib.util, json, os, re, subprocess, sys, tempfile
+"""Yeni səslər üçün: hər sətrin cəhdlərindən ən yaxşısını seçir, son hala gətirir və ölçür (sahib, 22 Dek 2026 — daimi).
+
+  python3 scripts/voice/sec.py <siyahi.json> <cəhdlər qovluğu> <çıxış qovluğu> [--pay i/n] [--mos mos.json]
+
+siyahi.json: [{role, say}]; cəhdlər: <açar>__<toxum>.wav (yarat.py). Çıxış: <açar>.m4a və secim.json[.payi].
+Sıra: 1) xam cəhd: sözlər düzdürmü, cümlənin tonu (nəqli enir, sual qalxır/enir), səs öz nümunəsinə oxşayırmı, təmizlik;
+2) son hal: H zəifdirsə qaldırılır, cümlələr arası fasilə 0,2–0,5 s, oradakı nəfəs susdurulur, sürət (parametrler.json), sonra
+process-audio.py (kəsmə, −16 LUFS, m4a); 3) hazır fayl olc.py ilə ölçülür — problemsiz ilk cəhd götürülür, heç biri problemsiz
+deyilsə ən yaxşısı “problem” ilə yazılır (yenidən yaradılmalıdır). Hədlər: scripts/lib/voice-quality.cjs (node ilə çağırılır).
+"""
+import glob, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.environ.get('SES_ROOT') or os.path.dirname(os.path.dirname(HERE))
+ROOT = os.environ.get('KOK') or os.path.dirname(os.path.dirname(HERE))
 sys.dont_write_bytecode = True
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 sys.path.insert(0, HERE)
@@ -13,6 +23,7 @@ from olc import SR, env, islands, load, pitch
 from yarat import key
 
 P = json.load(open(os.path.join(HERE, 'parametrler.json'), encoding='utf-8'))
+COMMA, LIST = [json.load(open(os.path.join(HERE, 'qaydalar.json'), encoding='utf-8'))['fasile'][k] - .04 for k in ('vergul', 'siyahi')]
 RISE = {'sorry', 'yes', 'no', 'ok', 'and you', 'lamir', 'ilora', 'tessa', 'bili', 'nora'}
 sents = lambda t: [x.strip() for x in re.findall(r'[^.?!]+[.?!]?', t.replace('Mr.', 'Mr').replace('Ms.', 'Ms')) if x.strip()]
 
@@ -76,6 +87,9 @@ def finish(a, role, say, dst):
         for s, x in zip(S[1:], A[1:]):
             if s[0] == 'H': a = h_boost(a, float(x[0]))
     t = tempo_of(role, say, sum(y - x for x, y in A)); out = [a[:int(A[0][1] * SR)]]; lo, hi = [v * t for v in P['fasilə']]
+    if len(S) == 1 and not re.search(r'\b(?:[A-Z]|zero|one|two|three|four|five|six|seven|eight|nine), ', say): hi = min(hi, COMMA * t)
+    elif re.search(r'\b(?:[A-Z]|zero|one|two|three|four|five|six|seven|eight|nine), ', say): hi = min(hi, LIST * t)  # hərf və rəqəm sırası: öz həddi
+    # bir cümlənin içi: vergül fasiləsi axın həddini keçmir (24 Dek 2026: 0,5 s-ə qədər qalırdı); hərf və rəqəm sırası ayrıdır
     for i, ((x0, y0), (x1, y1)) in enumerate(zip(A[:-1], A[1:])):
         g = a[int(y0 * SR):int(x1 * SR)].copy(); L = len(g) / SR
         if L > .12:  # nəfəs və küy: fasilənin içi susdurulur, kənarları yumşaq
@@ -97,7 +111,14 @@ def judge(ms):
     return json.loads(subprocess.run(['node', '-e', js, os.path.join(os.path.dirname(HERE), 'lib', 'voice-quality.cjs')], input=json.dumps(ms), capture_output=True, text=True, check=True).stdout)
 
 
+def icaze(siyahi):
+    """Mənbə yoxlaması (sahib, 23 Dek 2026): siyahı yalnız `node scripts/source-check.cjs ses N siyahi.json` ilə, mətn tam yoxlanandan sonra yaranır"""
+    p = siyahi + '.icaze'; sha = hashlib.sha256(open(siyahi, 'rb').read()).hexdigest()
+    if not os.path.exists(p) or json.load(open(p, encoding='utf-8')).get('sha256') != sha: sys.exit('SƏSLƏNDİRMƏ BAĞLIDIR: bu siyahı mənbə yoxlamasından keçməyib və ya sonra dəyişib — node scripts/source-check.cjs ses <bölmə> ' + siyahi)
+
+
 if __name__ == '__main__':
+    icaze(sys.argv[1])
     sp = importlib.util.spec_from_file_location('pa', os.path.join(ROOT, 'scripts', 'process-audio.py')); PA = importlib.util.module_from_spec(sp); sp.loader.exec_module(PA); PA.TEMPO = {}
     opt = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
     lines, takes, out = json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2], sys.argv[3]; os.makedirs(out, exist_ok=True); i, n = map(int, (opt('--pay') or '0/1').split('/'))
