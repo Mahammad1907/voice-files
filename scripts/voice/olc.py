@@ -16,9 +16,10 @@ os.environ.setdefault('OMP_NUM_THREADS', '1')
 import numpy as np, parselmouth
 from scipy.signal import butter, sosfiltfilt
 
-ROOT = os.environ.get('KOK') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.environ.get('LINGUA_ROOT') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SR = 24000
 VOWELS = set('ə ʌ ɐ a ɑ aː ɑː æ ɛ e eː eɪ ɪ i iː ᵻ ɔ ɔː oː oʊ o u uː ʊ ɚ ɪɹ ɔːɹ oːɹ ɑːɹ aɪ aʊ ʉ'.split())
+LO = {'ɔ', 'ɔː', 'oː', 'ɔːɹ', 'oːɹ'}
 FORMANT = dict(boy=5000, mascot=5000)  # ən yüksək formant (Hz): kişi səsi 5000, qadın 5500
 
 
@@ -120,7 +121,8 @@ def name_shape(a, role, ph, who):
     for i, p in enumerate(seq):
         if p != 'l': continue
         if who == 'Lamir' and i + 3 < len(seq) and seq[i + 1] in VOWELS and seq[i + 2] == 'm': hit = (i + 1, i + 3)
-        if who == 'İlora' and 0 < i < len(seq) - 1 and seq[i - 1] in VOWELS and seq[i + 1] in VOWELS: hit = (i - 1, i + 1)
+        if who == 'İlora' and 0 < i < len(seq) - 1 and seq[i - 1] in VOWELS and seq[i + 1] in VOWELS: 
+            if hit is None or seq[i + 1] in LO or seq[hit[1]] not in LO: hit = (i - 1, i + 1)   # adda l-dən sonra [ɔ]: “color”, “hello” ad deyil (25 Dek 2026)
     if not hit: return None
     s = parselmouth.Sound(a, SR); I = s.to_intensity(75, time_step=.005)
     F = s.to_formant_burg(time_step=.005, max_number_of_formants=5, maximum_formant=FORMANT.get(role, 5500), window_length=.025); P = s.to_pitch(time_step=.005, pitch_floor=70, pitch_ceiling=500)

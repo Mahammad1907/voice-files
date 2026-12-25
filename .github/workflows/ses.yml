@@ -54,7 +54,7 @@ jobs:
       # yarat → hər səsi yoxla → səbəbə görə yenidən, ən çox 3 cəhd; kod 3: eyni problem çoxdur, dayanıb
       - run: |
           mkdir -p cixis; [ -f scripts/voice/is/tarixce${{ matrix.pay }}.jsonl ] && cp scripts/voice/is/tarixce${{ matrix.pay }}.jsonl cixis/tarixce.jsonl
-          timeout 320m python scripts/voice/dongu.py scripts/voice/is/pay${{ matrix.pay }}.json cixis 8
+          timeout 320m python scripts/voice/dongu.py scripts/voice/is/pay${{ matrix.pay }}.json cixis 9
       - if: always()
         run: rm -rf cixis/xam
       - if: always()

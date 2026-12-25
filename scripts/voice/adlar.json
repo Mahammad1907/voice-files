@@ -1,6 +1,6 @@
 {
   "qayda": "Personaj adları hər səsdə eyni deyilir (sahib, 22 Dek 2026). “modelə” — səs modelinə verilən yazılış (ekrandakı mətn dəyişmir), “eşidilən” — nitq tanıyanın bu ad üçün verdiyi düzgün yazılışlar.",
-  "İlora": { "ipa": "ɪˈlɔːrə", "oxunuş": "i-LO-ra", "manifestdə": "Ilora", "modelə": "Eelora", "başqa": ["Ee-lora", "Elora"], "eşidilən": ["ilora", "elora", "eleora", "ellora", "elaura", "ilaura"], "səhv": "a-LO-ra" },
+  "İlora": { "ipa": "ɪˈlɔːrə", "oxunuş": "i-LO-ra", "manifestdə": "Ilora", "modelə": "Eelora", "başqa": ["Ee-lora", "Elora"], "eşidilən": ["ilora", "elora", "eleora", "ellora", "elaura", "e laura", "ee laura", "ilaura"], "səhv": "a-LO-ra" },
   "Lamir": { "ipa": "ləˈmɪr", "oxunuş": "la-MİR", "manifestdə": "Lamir", "modelə": "Lameer", "eşidilən": ["lamir", "lemire", "lameer", "lamere", "lamire", "lemir", "lemere", "lamier", "lamear"], "səhv": "la-MEY, r deyilmir" },
   "Tessa": { "ipa": "ˈtɛsə", "oxunuş": "TES-sa", "manifestdə": "Tessa", "modelə": "Tessa", "eşidilən": ["tessa", "tesa"], "səhv": "" },
   "Bili": { "ipa": "ˈbiːli", "oxunuş": "Bİ-li", "manifestdə": "Beelee", "modelə": "Beelee", "eşidilən": ["bili", "beelee", "bealee", "bealeigh", "billy", "beely", "bealy", "beeley", "beelie", "bealey"], "səhv": "" },
