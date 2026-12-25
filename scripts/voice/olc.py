@@ -145,7 +145,11 @@ def voiceprint(a):
 def likeness(a, role):
     """öz nümunəsinə oxşarlıq, başqalarından ən yaxını və onun rolu"""
     if 'ref' not in _m: _m['ref'] = {r: voiceprint(load(os.path.join(ROOT, 'assets', 'voices', f'{r}.wav'))) for r in CAST}
-    z = voiceprint(a); c = {r: float(z @ v) for r, v in _m['ref'].items()}; o = max((r for r in CAST if r != role), key=c.get)
+    # sahibin dinlədiyi personajlar bir nümunə ilə yox, təsdiqlənmiş səslərin ortası ilə tanınır (kimlik.py)
+    if 'iz' not in _m:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kimlik.json'); K = json.load(open(f, encoding='utf-8')) if os.path.exists(f) else dict(rollar={}, iz={}); _m['iz'] = {r: np.array(v) for r, v in K['iz'].items()}; _m['rollar'] = K['rollar']
+    ref = _m['iz'] if role in _m['rollar'] else _m['ref']
+    z = voiceprint(a); c = {r: float(z @ v) for r, v in ref.items()}; o = max((r for r in CAST if r != role), key=c.get)
     return round(c[role], 2), round(c[o], 2), o
 
 
