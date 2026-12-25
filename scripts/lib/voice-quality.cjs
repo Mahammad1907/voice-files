@@ -27,7 +27,7 @@ const LIMIT = {
 const plain = s => s.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
 const SAME = { em: 'm', too: 'two', to: 'two', oh: 'zero', goodnight: 'good night', okay: 'ok', 'o k': 'ok', 'good bye': 'goodbye', high: 'hi', bye: 'bye', by: 'bye', buy: 'bye', no: 'no', know: 'no',
   for: 'four', see: 'c', you: 'u', why: 'y', jay: 'j', tea: 't', tee: 't', dee: 'd', en: 'n', sun: 'son', meat: 'meet', miz: 'ms', blonde: 'blond',
-  their: 'there', theyre: 'there', genes: 'jeans', peace: 'piece', reel: 'real', maine: 'main', cell: 'sell', right: 'write', here: 'hear', wood: 'would', eye: 'i', be: 'b', queue: 'q', dialog: 'dialogue', grey: 'gray', excel: 'xl', dr: 'doctor' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
+  their: 'there', theyre: 'there', genes: 'jeans', peace: 'piece', reel: 'real', maine: 'main', cell: 'sell', right: 'write', here: 'hear', calm: 'com', ee: 'e', hee: 'he', aitch: 'h', wood: 'would', eye: 'i', be: 'b', queue: 'q', dialog: 'dialogue', grey: 'gray', excel: 'xl', dr: 'doctor' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety' };
 const small = n => (n < 20 ? ONES[n] : TENS[String(n)[0]] + (n % 10 ? ` ${ONES[n % 10]}` : ''));
@@ -49,6 +49,7 @@ function same(heard, text) {
     let t = ` ${plain(unmark(s, whole))} `;
     for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) { t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `); t = t.replaceAll(` ${h}s `, ` ${plain(v['manifestdə'])}s `); } // “Lamere's” = Lamir's
     for (const [a, b] of Object.entries(SAME)) t = t.replaceAll(` ${a} `, ` ${b} `);
+    for (const [a, b] of [['layla', 'leyla'], ['leila', 'leyla'], ['alieva', 'aliyeva'], ['aliev', 'aliyev'], ['hassanova', 'hasanova'], ['gunnel', 'gunel']]) t = t.replaceAll(` ${a} `, ` ${b} `); // adın səsi eyni, yazılışı fərqli; z ilə “hazanova” düz sayılmır
     t = t.replace(/ double ([a-z]|zero|one|two|three|four|five|six|seven|eight|nine)(?= )/g, ' $1 $1'); // “double R” nitq tanıyanda “R-R” yazılır (24 Dek 2026)
     return t.trim();
   };
@@ -60,7 +61,7 @@ function problemsOf(m) {
   const out = []; const add = (k, t) => out.push([k, t]);
   const words = m.metn.split(/\s+/).length; const L = LIMIT;
   if (!same(m.esit || '', m.metn)) add('söz', `nitq tanıyan “${m.esit}” eşidir`);
-  if (/^h(?!our|onest)/i.test(m.metn) && (!m.H || m.H.ms < L.h.ms || m.H.eh < L.h.eh)) add('h', `əvvəldəki H aydın deyil (${m.H ? `${m.H.ms} ms, əminlik ${m.H.eh}` : 'ölçülməyib'})`);
+  if (/^h(?!our|onest)/i.test(m.metn) && !/^(?:H\b|HD\b)/.test(m.metn) /* H hərfinin adı “aitch”dir: nəfəsli h yoxdur (25 Dek 2026) */ && (!m.H || m.H.ms < L.h.ms || m.H.eh < L.h.eh)) add('h', `əvvəldəki H aydın deyil (${m.H ? `${m.H.ms} ms, əminlik ${m.H.eh}` : 'ölçülməyib'})`);
   const pace = L.suret.find(([n]) => words >= n); if (pace && m.suret > pace[1]) add('sürət', `${words} sözlü cümlə ${m.suret} hərf/s deyilir, hədd ${pace[1]}`);
   if (m.nefes !== undefined && m.nefes > L.nefes) add('nəfəs', `cümlələr arasında səs var (${m.nefes} dB, hədd ${L.nefes})`);
   if (words >= 3 && m.vurgu > (L.vurgu[m.rol] ?? 20)) add('vurğu', `ton aralığı ${m.vurgu} yarımton, hədd ${L.vurgu[m.rol] ?? 20}`);
@@ -77,7 +78,7 @@ function problemsOf(m) {
 
 /** Kim kimin adını deyir: öz adını yalnız özü deyir; başqasını təqdim edən cümlə yalnız tapşırıq bunu istəyəndə (səbəbi ilə) qalır. */
 function whoProblems(role, say, intro = {}) {
-  const me = WHO[role]; const m = say.match(new RegExp(`\\b(I'm|I am|My name is|My name's|This is|It's) (${Object.values(NAMES).map(v => v['manifestdə']).join('|')})\\b`));
+  const me = WHO[role]; const m = say.match(new RegExp(`\\b(I'm|I am|My name is|My name's|This is|It's) (${Object.values(NAMES).map(v => v['manifestdə']).join('|')})\\b(?!['’]s\\b)`)); // “It's Tessa's bag.” kimindir deyir, təqdim etmir (25 Dek 2026)
   if (!me || !m || m[2] === NAMES[me]?.['manifestdə']) return [];
   if (/^(This is|It's)$/.test(m[1])) return (intro[`${role}|${say}`] || '').length >= 10 ? [] : [['kimlik', `${me} “${say}” deyir: başqasını təqdim edir — tapşırıq bunu istəyirsə səbəbini adlar.json “təqdim”ə yaz, yoxsa sətri dəyiş`]];
   return [['kimlik', `${me} özünü başqasının adı ilə təqdim edir: “${say}”`]];

@@ -65,7 +65,7 @@ function flowProblems(m, extra = {}) {
   m.araliq.forEach((g, i) => { const [lim, why] = limitAt(m.araliq, i, kind); if (g[3] > lim) out.push(['axın', `“${g[0]}${g[1]} [${g[3]} s] ${g[2]}”: ${why}, hədd ${lim} s`, i]); });
   if (m.kesik > R.kesik) out.push(['kəsik', `səs güclü ikən fayl bitir (${m.kesik} dB)`]);
   if (m.qirpma > R.qirpma) out.push(['təhrif', `səs qırpılıb: ardıcıl ${m.qirpma} zirvə nümunəsi`]);
-  if (m.dil && words >= R.dil.soz && (m.dil !== 'en' || m.en < R.dil.en)) out.push(['dil', `dil tanıyan “${m.dil}” deyir (ingiliscəyə inam ${m.en})`]);
+  if (m.dil && words >= R.dil.soz && !/^(?:hərfləmə|rəqəm)$/.test(kind) /* hərf sırası heç bir dilin cümləsi deyil; hərfləri nitq tanıyan yoxlayır (25 Dek 2026) */ && (m.dil !== 'en' || m.en < R.dil.en)) out.push(['dil', `dil tanıyan “${m.dil}” deyir (ingiliscəyə inam ${m.en})`]);
   if (extra.vurgu !== undefined && words >= R.monoton.soz && extra.vurgu < R.monoton['en az'] && !/^(?:hərfləmə|rəqəm|e-poçt)$/.test(kind)) out.push(['monoton', `ton aralığı ${extra.vurgu} yarımton, ən az ${R.monoton['en az']}`]);
   return out;
 }
@@ -94,6 +94,6 @@ function systemic(rows) {
   const [k, c] = Object.entries(n).sort((a, b) => b[1] - a[1])[0] ?? []; return k && c / rows.length > R.toplu.pay ? { bend: k, say: c, cem: rows.length } : null;
 }
 /** Səsin mexanizm izi: model, versiya və personajın nümunə səsi. Biri dəyişəndə həmin səslər yenidən yoxlanmalıdır. */
-const mechanism = (role, say = '', P = PARAM) => { const h = /^h/i.test(say) ? P['nümunə H']?.[role] : undefined, ref = h ?? P['nümunə'][role];   // “H” cümləsi: personajın öz uzun nümunəsi
+const mechanism = (role, say = '', P = PARAM, uzun = false) => { const h = uzun ? P['nümunə uzun']?.[role] : /^h/i.test(say) ? P['nümunə H']?.[role] : undefined, ref = h ?? P['nümunə'][role];   // “H” cümləsi: personajın öz uzun nümunəsi (sahib, 25 Dek 2026)
   return crypto.createHash('sha1').update([P.model, P.versiya, ref?.sha1, ref?.['mətn']].join('|')).digest('hex').slice(0, 12); };
 module.exports = { R, PRON, PARAM, NAMES, kindOf, placeOf, limitAt, flowProblems, earReasons, unreadable, nextTry, systemic, mechanism, low };

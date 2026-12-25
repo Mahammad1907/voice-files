@@ -30,7 +30,10 @@ sents = lambda t: [x.strip() for x in re.findall(r'[^.?!]+[.?!]?', t.replace('Mr
 
 def kind(s):
     b = re.sub(r"[^a-z ]", '', s.lower()).strip()
-    return ('rise' if b in RISE or re.match(r'(is|are|am|do|does|can)\b', b) else 'wh') if s.endswith('?') else 'fall'
+    if not s.endswith('?'): return 'fall'
+    if b in RISE or re.match(r'(is|are|am|do|does|can)\b', b): return 'rise'
+    # “My wallet?”, “And your friend?”: sual sözü yoxdur, səs qalxa da, enə də bilər (25 Dek 2026: 8 yarımtonluq “what” həddi bunlara səhv tətbiq olunurdu)
+    return 'wh' if re.search(r'\b(what|whats|where|wheres|who|whos|whose|when|which|why|how|hows|or)\b', b) else 'echo'
 
 
 def slope(a, t0, t1, step=.01):
@@ -50,8 +53,9 @@ def tone_cost(a, say, step=.01, gap=.14):
         if v is None: c += 1
         elif k == 'rise': c += max(0, 3 - v) * 2 + max(0, v - 12)
         elif k == 'fall': c += max(0, v + .5) * 2.2
+        elif k == 'echo': c += max(0, v - 12)
         else: c += max(0, v - 3) * 1.2
-        if v is not None and ((k == 'rise' and v < 0) or (k == 'fall' and v > 2.5) or (k == 'wh' and v > 8)): why.append(f'ton: “{s}” {v:+.1f}')
+        if v is not None and ((k == 'rise' and v < 0) or (k == 'fall' and v > 2.5) or (k == 'wh' and v > 8) or (k == 'echo' and v > 14)): why.append(f'ton: “{s}” {v:+.1f}')
     return c, why
 
 
@@ -82,7 +86,7 @@ def tempo_of(role, say, talk):
 def finish(a, role, say, dst):
     d, h = env(a); A = islands(d, h, .16); S = sents(say)
     if len(A) != len(S) and len(S) > 1: A = islands(d, h, .08) if len(islands(d, h, .08)) == len(S) else A
-    if say[0] == 'H': a = h_boost(a, 0)
+    if re.match(r'H[a-z]', say): a = h_boost(a, 0)
     if len(A) == len(S):
         for s, x in zip(S[1:], A[1:]):
             if s[0] == 'H': a = h_boost(a, float(x[0]))

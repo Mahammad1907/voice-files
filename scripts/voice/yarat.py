@@ -19,19 +19,25 @@ def key(role, say):
 LETTERS = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'ay bee see dee ee eff gee aitch eye jay kay el em en oh pee cue ar ess tee you vee double-u ex why zee'.split()))
 
 
-def letters(s):
+def letters(s, n=1):
     """24 Dek 2026 sınağı: cümlə tək hərflə başlayanda (“T, O, M…”) model ilk hərfi udurdu, “Ms.” isə “inz” kimi çıxırdı —
     hər cəhddə. Cümlənin əvvəlindəki hərf sırası hərfin adı ilə (“Tee, oh, em”), “Ms.” “Miz” kimi verilir; ekran mətni dəyişmir."""
     s = re.sub(r'\bMs\. ?', 'Miz ', s)
     def row(m):
         w = re.sub(r'\b[A-Z]\b', lambda x: LETTERS[x.group(0)], m.group(2)); return m.group(1) + w[0].upper() + w[1:]
-    return re.sub(r'(^|[.?!] )([A-Z](?:, (?:double )?[A-Z]\b)+)', row, s)
+    # 25 Dek 2026: “ay” yazılışını model “eye” oxuyurdu (N, A, M, E → “N I M E”): A hərf kimi qalır, sonrakı cəhdlərdə başqa yazılış;
+    # tək hərf (“H”, “L, please.”, “F, five”) də udulurdu, o da hərfin adı ilə verilir
+    LETTERS['A'] = ('A', 'Eh', 'ey')[(n - 1) % 3]
+    if re.fullmatch(r'[A-Z]\.?', s): return LETTERS[s[0]][0].upper() + LETTERS[s[0]][1:] + '.'
+    s = re.sub(r'\bHD\b', 'Aitch Dee', s)
+    return re.sub(r'(^|[.?!] )([A-Z](?:, (?:double )?[A-Z]\b)*)(?=[,?.]|$)', row, s)
 
 
-def spoken(s, names):
+def spoken(s, names, n=1):
     """modelə verilən yazılış: adlar adlar.json-dakı “modelə” kimi; tək söz böyük hərflə və nöqtə ilə (sakit deyilir)"""
-    s = letters(s.strip())
-    for v in names.values(): s = s.replace(v['manifestdə'], v['modelə'])
+    s = letters(s.strip(), n)
+    for v in names.values(): s = s.replace(v['manifestdə'], ([v['modelə']] + v.get('başqa', []))[(n - 1) % (1 + len(v.get('başqa', [])))])
+    s = s.replace('Hasanova', 'Hassanova')  # tək s “z” oxunurdu
     return s if len(s.split()) > 1 else s[0].upper() + s[1:].rstrip('.') + '.'
 
 

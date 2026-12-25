@@ -14,6 +14,15 @@
     "qayda": "Yalnız H ilə başlayan cümlələr üçün uzun nümunə",
     "boy": { "fayl": "audio/v3-voices/numune/boy_h.wav", "sha1": "fcaaaabd4c1b2e8232b778046ae03fa174c0fae5", "mətn": "Hi. How are you? How do you say this in English? Good evening. How are you? Bye. Have a nice evening.", "haradan": ["boy_a7688d8b99", "boy_4efb4e8d8c", "boy_bcf93d8cd7", "boy_1b07f29182"] }
   },
+  "nümunə uzun": {
+    "qayda": "Yalnız 3-cü dövr (dongu.py … 3): 6 cəhddə keçməyən sətirlər üçün hər personajın öz təsdiqlənmiş səslərindən yığılmış uzun nümunə; kimlik əsas profillə ölçülür.",
+    "narrator": {"fayl": "audio/v3-voices/numune/narrator_uzun.wav", "sha1": "b83ce0511fdcccdfb7a497178850b319028786a5", "mətn": "Excuse me. How do you say this in English? Good evening. I'm good. And you? Have a nice evening. Thanks. You too.", "haradan": ["narrator_37b892d170", "narrator_4a19a3271e", "narrator_da2d7775f8"]},
+    "girl": {"fayl": "audio/v3-voices/numune/girl_uzun.wav", "sha1": "1af01419358e16a04f304e1f41e48c25502130be", "mətn": "Good evening. How are you? I'm OK, thanks. And you? You're welcome. See you. Have a nice evening. See you tomorrow.", "haradan": ["girl_69605582c8", "girl_e46b59c96a", "girl_75d6732ffa", "girl_2515dede0d"]},
+    "friend": {"fayl": "audio/v3-voices/numune/friend_uzun.wav", "sha1": "583c1271a2bd8d13291c7127281d9f98b66619ed", "mətn": "How do you say this in English? I'm fine, thanks. And you? Sorry? Say that again, please. Thanks. You too.", "haradan": ["friend_93517f1054", "friend_e1edd5dcef", "friend_427bce4542", "friend_f9d65fbef6"]},
+    "strangerF": {"fayl": "audio/v3-voices/numune/strangerF_uzun.wav", "sha1": "f7b4ae1d8f2344a636b50aea2b75673652a7f4c3", "mətn": "Hello. What's your name? I'm Nora. What's your name? Have a nice evening. How are you?", "haradan": ["strangerF_55dc768607", "strangerF_23ecea075a", "strangerF_59059c7188", "strangerF_b57bb14c0d"]},
+    "mascot": {"fayl": "audio/v3-voices/numune/mascot_uzun.wav", "sha1": "732b4162a1028ddb9a3bc62eccf046701eac7189", "mətn": "Good evening. How are you? Good morning. How are you? Have a nice evening. See you tomorrow.", "haradan": ["mascot_bdb4088325", "mascot_1587077390", "mascot_c4aba1e48a", "mascot_cfd98f63aa"]},
+    "boy": {"fayl": "audio/v3-voices/numune/boy_uzun.wav", "sha1": "090a4a5b4d4a5da1d2098ddc0a7b784a844aa026", "mətn": "Thanks. You too. Not bad, thanks. And you? Sorry? Say that again, please. Sorry. I'm sorry.", "haradan": ["boy_4ca19a7c40", "boy_09e3517ffb", "boy_5c3b077f6c", "boy_09ee8c5949"]}
+  },
   "yaratma": { "toxumlar": [41, 42, 43], "dəstə": 12, "max_new_tokens": 160 },
   "temp": { "mascot": 0.94, "girl": 0.9, "boy": 0.9, "friend": 0.85, "narrator": 0.94, "strangerF": 0.92 },
   "uzun cümlə": 0.88,
