@@ -50,7 +50,6 @@ function same(heard, text) {
     for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) { t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `); t = t.replaceAll(` ${h}s `, ` ${plain(v['manifestdə'])}s `); } // “Lamere's” = Lamir's
     for (const [a, b] of Object.entries(SAME)) t = t.replaceAll(` ${a} `, ` ${b} `);
     for (const [a, b] of [['layla', 'leyla'], ['leila', 'leyla'], ['alieva', 'aliyeva'], ['aliev', 'aliyev'], ['hassanova', 'hasanova'], ['gunnel', 'gunel']]) t = t.replaceAll(` ${a} `, ` ${b} `); // adın səsi eyni, yazılışı fərqli; z ilə “hazanova” düz sayılmır
-    t = t.replace(/ code (?=is |are )/g, ' coat '); // Amerika tələffüzündə saitdən əvvəlki t yumşalır: “coat is” = “code is” (25 Dek 2026)
     t = t.replace(/ double ([a-z]|zero|one|two|three|four|five|six|seven|eight|nine)(?= )/g, ' $1 $1'); // “double R” nitq tanıyanda “R-R” yazılır (24 Dek 2026)
     return t.trim();
   };
