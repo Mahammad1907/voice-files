@@ -38,6 +38,16 @@ def pitch(a):
     return p.xs(), p.selected_array['frequency']
 
 
+def tone(a, step=.005):
+    """tonun iki mərhələli ölçüsü: əvvəl səsin öz tonu tapılır, sonra hədlər ona görə qoyulur (hədləri özümüz sınaqla seçmişik).
+    Tək 70–500 Hz hədlə cümlə sonunun boğuq hissəsi bir oktava aşağı oxunurdu: 25 Dek 2026-da “vurğu” sayılan 300 səsdən 281-i belə yalan
+    çıxdı. Sınaq: qəsdən şişirdilmiş tonu köhnəsi qədər tutur (32/33 və 56/67; köhnə 28/35 və 57/67)."""
+    run = lambda lo, hi: parselmouth.Sound(a, SR).to_pitch_ac(time_step=step, pitch_floor=lo, pitch_ceiling=hi, voicing_threshold=.45)
+    f = run(70, 600).selected_array['frequency']; f = f[f > 0]
+    if len(f) < 5: return pitch(a)
+    lo, hi = np.percentile(f, [35, 65]); p = run(max(60, .6 * lo), min(700, 2.5 * hi)); return p.xs(), p.selected_array['frequency']
+
+
 def loudness(path):
     """-16 LUFS yoxlaması: process-audio.py-nin öz ölçüsü (0,4 saniyədən qısa fayl 4 dəfə ardıcıl ölçülür)"""
     def one(loops):
@@ -165,7 +175,7 @@ def measure(path, role, text):
     import librosa
     a = load(path); a16 = librosa.resample(a.astype('float32'), orig_sr=SR, target_sr=16000); d, h = env(a); top = d.max(); A = islands(d, h)
     pause = [no_tail(d[int((x[1] + .03) / h):int((y[0] - .09) / h)] - top, h) for x, y in zip(A, A[1:])]; pause = [p for p in pause if len(p) > 3]
-    talk = sum(y - x for x, y in A); X, F = pitch(a); f = F[F > 0]; st = 12 * np.log2(f / np.median(f)); loud = d[d > top - 25]; lufs, tp = loudness(path)
+    talk = sum(y - x for x, y in A); f = tone(a)[1]; f = f[f > 0]; st = 12 * np.log2(f / np.median(f)); loud = d[d > top - 25]; lufs, tp = loudness(path)
     on = np.where(d > top - 40)[0]
     m = dict(sha1=hashlib.sha1(open(path, 'rb').read()).hexdigest(), rol=role, metn=text, uzun=round(len(a) / SR, 2), danisiq=round(talk, 2),
              soz=len(text.split()), suret=round(len(re.sub(r"[^A-Za-z0-9]", '', text)) / talk, 1), bas=round(on[0] * h, 2), son=round(len(a) / SR - on[-1] * h - .02, 2),

@@ -26,18 +26,28 @@ const LIMIT = {
 };
 const plain = s => s.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
 const SAME = { em: 'm', too: 'two', to: 'two', oh: 'zero', goodnight: 'good night', okay: 'ok', 'o k': 'ok', 'good bye': 'goodbye', high: 'hi', bye: 'bye', by: 'bye', buy: 'bye', no: 'no', know: 'no',
-  for: 'four', see: 'c', you: 'u', why: 'y', jay: 'j', tea: 't', tee: 't', dee: 'd', en: 'n', sun: 'son', meat: 'meet', miz: 'ms', blonde: 'blond' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
+  for: 'four', see: 'c', you: 'u', why: 'y', jay: 'j', tea: 't', tee: 't', dee: 'd', en: 'n', sun: 'son', meat: 'meet', miz: 'ms', blonde: 'blond',
+  their: 'there', theyre: 'there', genes: 'jeans', peace: 'piece', reel: 'real', maine: 'main', cell: 'sell', right: 'write', here: 'hear', wood: 'would', eye: 'i', be: 'b', queue: 'q', dialog: 'dialogue', grey: 'gray', excel: 'xl', dr: 'doctor' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety' };
-const inWords = g => (g[0] === '0' || g.length > 2 ? null : +g < 20 ? ONES[+g] : TENS[g[0]] + (g[1] === '0' ? '' : ` ${ONES[+g[1]]}`));
+const small = n => (n < 20 ? ONES[n] : TENS[String(n)[0]] + (n % 10 ? ` ${ONES[n % 10]}` : ''));
+const inWords = g => (g[0] === '0' || g.length > 2 ? null : small(+g));
+/** 1–9999 sözlə: “100” — one hundred, “2000” — two thousand */
+const full = n => [n >= 1000 && `${small(Math.floor(n / 1000))} thousand`, n % 1000 >= 100 && `${small(Math.floor((n % 1000) / 100))} hundred`, n % 100 && small(n % 100)].filter(Boolean).join(' ') || 'zero';
+const ORD = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const ordinal = n => small(n).replace(/[a-z]+$/, w => ORD[w] ?? (w.endsWith('y') ? `${w.slice(0, -1)}ieth` : `${w}th`));
+/** Nitq tanıyan qiyməti və tarixi işarə ilə yazır (“$40”, “$40.50”, “May 1st”), səs isə “forty dollars”, “May first” deyir (25 Dek 2026) */
+const marks = s => s.replace(/&/g, ' and ').replace(/(\d),(?=\d{3}\b)/g, '$1')
+  .replace(/\$(\d{1,4})(?:\.(\d\d))?(?!\d)/g, (_, d, c) => `${full(+d)} dollar${+d === 1 ? '' : 's'}${+c ? ` and ${full(+c)} cent${+c === 1 ? '' : 's'}` : ''}`)
+  .replace(/\b(\d{1,2})(?:st|nd|rd|th)\b/gi, (_, d) => ordinal(+d));
 /** Nitq tanıyan rəqəm və ünvanı işarə ilə yazır (“555-0187”, “N9”, “hello@example.com”), mətndə isə sözlə durur. `whole`: 13 — thirteen, yoxsa one three */
-const unmark = (s, whole) => s.replace(/@/g, ' at ').replace(/\.(?=com\b)/gi, ' dot ')
+const unmark = (s, whole) => marks(s).replace(/@/g, ' at ').replace(/\.(?=com\b)/gi, ' dot ')
   .replace(/\d+/g, g => ` ${whole && inWords(g) ? inWords(g) : [...g].map(d => ONES[+d]).join(' ')} `);
 /** Eşidilən cümlə yazılanla eynidirmi: adlar adlar.json-dakı yazılışlarla, səsi eyni sözlər (bye/buy, OK/okay) bir sayılır. */
 function same(heard, text) {
   const norm = (s, whole) => {
     let t = ` ${plain(unmark(s, whole))} `;
-    for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `);
+    for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) { t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `); t = t.replaceAll(` ${h}s `, ` ${plain(v['manifestdə'])}s `); } // “Lamere's” = Lamir's
     for (const [a, b] of Object.entries(SAME)) t = t.replaceAll(` ${a} `, ` ${b} `);
     t = t.replace(/ double ([a-z]|zero|one|two|three|four|five|six|seven|eight|nine)(?= )/g, ' $1 $1'); // “double R” nitq tanıyanda “R-R” yazılır (24 Dek 2026)
     return t.trim();

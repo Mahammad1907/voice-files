@@ -33,20 +33,20 @@ def kind(s):
     return ('rise' if b in RISE or re.match(r'(is|are|am|do|does|can)\b', b) else 'wh') if s.endswith('?') else 'fall'
 
 
-def slope(a, t0, t1):
+def slope(a, t0, t1, step=.01):
     """yarımton: sonuncu ~60 ms-in tonu ilə ondan əvvəlkinin fərqi; None = ölçülmür"""
-    p = parselmouth.Sound(a, SR).to_pitch_ac(time_step=.01, pitch_floor=70, pitch_ceiling=600); f = p.selected_array['frequency']; x = p.xs(); f = f[(x >= t0) & (x <= t1) & (f > 0)]
+    x, f = olc.tone(a, step); f = f[(x >= t0) & (x <= t1) & (f > 0)]
     if len(f) < 10: return None
     s = 12 * np.log2(f / np.median(f)); return float(np.median(s[-6:]) - np.median(s[max(0, len(s) - 22):-8] if len(s) > 22 else s[:-6]))
 
 
-def tone_cost(a, say):
+def tone_cost(a, say, step=.01, gap=.14):
     """tonun qiyməti: nəqli cümlə sonda enməli, “Sorry?” qalxmalı, “What's …?” çox qalxmamalı"""
-    d, h = env(a); A = islands(d, h, .14); S = sents(say)
+    d, h = env(a); A = islands(d, h, gap); S = sents(say)
     if len(A) != len(S): A = [(A[0][0], A[-1][1])]; S = S[-1:]
     c = 0; why = []
     for s, (x, y) in zip(S, A):
-        k = kind(s); v = slope(a, x, y)
+        k = kind(s); v = slope(a, x, y, step)
         if v is None: c += 1
         elif k == 'rise': c += max(0, 3 - v) * 2 + max(0, v - 12)
         elif k == 'fall': c += max(0, v + .5) * 2.2
