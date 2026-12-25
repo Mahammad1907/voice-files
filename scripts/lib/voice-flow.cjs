@@ -94,5 +94,6 @@ function systemic(rows) {
   const [k, c] = Object.entries(n).sort((a, b) => b[1] - a[1])[0] ?? []; return k && c / rows.length > R.toplu.pay ? { bend: k, say: c, cem: rows.length } : null;
 }
 /** Səsin mexanizm izi: model, versiya və personajın nümunə səsi. Biri dəyişəndə həmin səslər yenidən yoxlanmalıdır. */
-const mechanism = (role, P = PARAM) => crypto.createHash('sha1').update([P.model, P.versiya, P['nümunə'][role]?.sha1, P['nümunə'][role]?.['mətn']].join('|')).digest('hex').slice(0, 12);
+const mechanism = (role, say = '', P = PARAM) => { const h = /^h/i.test(say) ? P['nümunə H']?.[role] : undefined, ref = h ?? P['nümunə'][role];   // “H” cümləsi: personajın öz uzun nümunəsi
+  return crypto.createHash('sha1').update([P.model, P.versiya, ref?.sha1, ref?.['mətn']].join('|')).digest('hex').slice(0, 12); };
 module.exports = { R, PRON, PARAM, NAMES, kindOf, placeOf, limitAt, flowProblems, earReasons, unreadable, nextTry, systemic, mechanism, low };

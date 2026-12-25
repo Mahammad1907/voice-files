@@ -10,6 +10,10 @@
     "friend": { "sha1": "ec4901b5fae8c259c8f7ceeed155e3b485116540", "mətn": "Hi! I am from the USA. Nice to see you again. See you later!" },
     "strangerF": { "sha1": "e15188fba7a8ff300d84d80194865753729cdc1a", "mətn": "Hello, what would you like? A small coffee? That is three dollars, please." }
   },
+  "nümunə H": {
+    "qayda": "Yalnız H ilə başlayan cümlələr üçün uzun nümunə",
+    "boy": { "fayl": "audio/v3-voices/numune/boy_h.wav", "sha1": "fcaaaabd4c1b2e8232b778046ae03fa174c0fae5", "mətn": "Hi. How are you? How do you say this in English? Good evening. How are you? Bye. Have a nice evening.", "haradan": ["boy_a7688d8b99", "boy_4efb4e8d8c", "boy_bcf93d8cd7", "boy_1b07f29182"] }
+  },
   "yaratma": { "toxumlar": [41, 42, 43], "dəstə": 12, "max_new_tokens": 160 },
   "temp": { "mascot": 0.94, "girl": 0.9, "boy": 0.9, "friend": 0.85, "narrator": 0.94, "strangerF": 0.92 },
   "uzun cümlə": 0.88,
