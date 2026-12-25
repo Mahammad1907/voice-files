@@ -27,7 +27,7 @@ const LIMIT = {
 const plain = s => s.toLowerCase().replace(/’/g, "'").replace(/[^a-z' ]/g, ' ').replace(/'/g, '').replace(/\s+/g, ' ').trim();
 const SAME = { em: 'm', too: 'two', to: 'two', oh: 'zero', goodnight: 'good night', okay: 'ok', 'o k': 'ok', 'good bye': 'goodbye', high: 'hi', bye: 'bye', by: 'bye', buy: 'bye', no: 'no', know: 'no',
   for: 'four', see: 'c', you: 'u', why: 'y', jay: 'j', tea: 't', tee: 't', dee: 'd', en: 'n', sun: 'son', meat: 'meet', miz: 'ms', blonde: 'blond',
-  their: 'there', theyre: 'there', genes: 'jeans', peace: 'piece', reel: 'real', maine: 'main', cell: 'sell', right: 'write', here: 'hear', calm: 'com', ee: 'e', hee: 'he', aitch: 'h', wood: 'would', eye: 'i', be: 'b', queue: 'q', dialog: 'dialogue', grey: 'gray', excel: 'xl', dr: 'doctor' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
+  their: 'there', theyre: 'there', genes: 'jeans', peace: 'piece', reel: 'real', maine: 'main', cell: 'sell', right: 'write', here: 'hear', calm: 'com', sense: 'cents', ann: 'an', ee: 'e', hee: 'he', aitch: 'h', wood: 'would', eye: 'i', be: 'b', queue: 'q', dialog: 'dialogue', grey: 'gray', excel: 'xl', dr: 'doctor' }; // səsi eyni olan sözlər: nitq tanıyan onları ayıra bilməz (25 Dek 2026)
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ');
 const TENS = { 2: 'twenty', 3: 'thirty', 4: 'forty', 5: 'fifty', 6: 'sixty', 7: 'seventy', 8: 'eighty', 9: 'ninety' };
 const small = n => (n < 20 ? ONES[n] : TENS[String(n)[0]] + (n % 10 ? ` ${ONES[n % 10]}` : ''));
@@ -50,6 +50,7 @@ function same(heard, text) {
     for (const [n, v] of Object.entries(NAMES)) for (const h of [...(v['eşidilən'] || []), plain(v['manifestdə'] || n)]) { t = t.replaceAll(` ${h} `, ` ${plain(v['manifestdə'])} `); t = t.replaceAll(` ${h}s `, ` ${plain(v['manifestdə'])}s `); } // “Lamere's” = Lamir's
     for (const [a, b] of Object.entries(SAME)) t = t.replaceAll(` ${a} `, ` ${b} `);
     for (const [a, b] of [['layla', 'leyla'], ['leila', 'leyla'], ['alieva', 'aliyeva'], ['aliev', 'aliyev'], ['hassanova', 'hasanova'], ['gunnel', 'gunel']]) t = t.replaceAll(` ${a} `, ` ${b} `); // adın səsi eyni, yazılışı fərqli; z ilə “hazanova” düz sayılmır
+    t = t.replace(/ code (?=is |are )/g, ' coat '); // Amerika tələffüzündə saitdən əvvəlki t yumşalır: “coat is” = “code is” (25 Dek 2026)
     t = t.replace(/ double ([a-z]|zero|one|two|three|four|five|six|seven|eight|nine)(?= )/g, ' $1 $1'); // “double R” nitq tanıyanda “R-R” yazılır (24 Dek 2026)
     return t.trim();
   };

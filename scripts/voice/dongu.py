@@ -19,7 +19,7 @@ sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 def ask(what, data):
     """qərarı node verir: hədlər bir yerdədir"""
     js = """const F=require(process.argv[1]+'/voice-flow.cjs'),Q=require(process.argv[1]+'/voice-quality.cjs');let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const a=JSON.parse(s);
-const f={qerar:a=>a.map(x=>[...Q.problemsOf(x.olcu),...Q.whoProblems(x.olcu.rol,x.olcu.metn,Q.INTRO??{}),...F.flowProblems(x.axin,x.olcu)]),novbeti:a=>a.map(x=>F.nextTry(x.say,x.tarix)),toplu:a=>F.systemic(a),iz:a=>a.map(x=>F.mechanism(x.role,x.say,undefined,!!x.uzun)),insan:a=>a.map(x=>F.earReasons(x.role,x.say))};console.log(JSON.stringify(f[process.argv[2]](a)))})"""
+const f={qerar:a=>a.map(x=>[...Q.problemsOf(x.olcu),...Q.whoProblems(x.olcu.rol,x.olcu.metn,Q.INTRO??{}),...F.flowProblems(x.axin,x.olcu)]),novbeti:a=>a.map(x=>F.nextTry(x.say,x.tarix)),toplu:a=>F.systemic(a),iz:a=>a.map(x=>F.mechanism(x.role,x.say,undefined,x.uzun)),insan:a=>a.map(x=>F.earReasons(x.role,x.say))};console.log(JSON.stringify(f[process.argv[2]](a)))})"""
     return json.loads(subprocess.run(['node', '-e', js, LIB, what], input=json.dumps(data), capture_output=True, text=True, check=True).stdout)
 
 
@@ -45,7 +45,7 @@ def loop(lines, make, test, out, batch=12, say=print, uzun=False):
             say('✓' if not row['problem'] else '✗', level + 1, K[k]['role'], '|', K[k]['say'], '|', '; '.join(p[1] for p in row['problem']))
         f.close(); say(f'— {sum(map(done, K))}/{len(K)} keçdi, dəstə {time.time() - t:.0f} s')
         first = [r[0] for k, r in H.items() if k in K]; stop = ask('toplu', first)
-    ears = dict(zip(K, ask('insan', [dict(role=v['role'], say=v['say']) for v in K.values()]))); iz = dict(zip(K, ask('iz', [dict(role=v['role'], say=v['say'], uzun=uzun) for v in K.values()]))); S, I = {}, []
+    ears = dict(zip(K, ask('insan', [dict(role=v['role'], say=v['say']) for v in K.values()]))); iz = dict(zip(K, ask('iz', [dict(role=v['role'], say=v['say'], uzun=v.get('ref') or uzun) for v in K.values()]))); S, I = {}, []
     for k, v in K.items():
         rows = H.get(k, []);
         if not rows: continue
@@ -73,7 +73,8 @@ if __name__ == '__main__':
     sp = importlib.util.spec_from_file_location('pa', os.path.join(sec.ROOT, 'scripts', 'process-audio.py')); sec.PA = importlib.util.module_from_spec(sp); sp.loader.exec_module(sec.PA); sec.PA.TEMPO = {}
     quick = any(f in open('/proc/cpuinfo').read() for f in ('avx512_bf16', 'amx_bf16'))
     m = Qwen3TTSModel.from_pretrained(P['model'], revision=P['versiya'], device_map='cpu', dtype=torch.bfloat16 if quick else torch.float32, low_cpu_mem_usage=True)
-    voice = {r: m.create_voice_clone_prompt(ref_audio=wav(r), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in P['nümunə'].items()}; hv = {r: m.create_voice_clone_prompt(ref_audio=os.path.join(sec.ROOT, v['fayl']), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in HREF.items()}; pick = lambda v: hv[v['role']] if v['role'] in hv and (UZUN or v['say'][:1] in 'Hh') else voice[v['role']]; sha1 = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest(); B = [0]
+    LINES = json.load(open(sys.argv[1], encoding='utf-8'))
+    voice = {r: m.create_voice_clone_prompt(ref_audio=wav(r), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in P['nümunə'].items()}; hv = {r: m.create_voice_clone_prompt(ref_audio=os.path.join(sec.ROOT, v['fayl']), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in HREF.items()}; yv = {r: m.create_voice_clone_prompt(ref_audio=os.path.join(sec.ROOT, v['fayl']), ref_text=v['mətn'], x_vector_only_mode=False)[0] for r, v in P.get('nümunə yavaş', {}).items() if isinstance(v, dict) and any(x.get('ref') == 'yavaş' and x['role'] == r for x in LINES)}; pick = lambda v: yv[v['role']] if v.get('ref') == 'yavaş' else voice[v['role']] if v.get('ref') == 'esas' else hv[v['role']] if v['role'] in hv and (UZUN or v['say'][:1] in 'Hh') else voice[v['role']]; sha1 = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest(); B = [0]
 
     def make(q):
         names = [f"{key(v['role'], v['say'])}__{P['yaratma']['toxumlar'][n - 1] + (100 * DOVR if UZUN else 0)}" for v, _, n in q]; groups = {}

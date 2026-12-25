@@ -65,13 +65,15 @@ def flow(a, text):
     if not W: return None
     al = align(a, [w for w, _ in W])
     if not al: return None
-    w = int(.01 * SR); d = 20 * np.log10(np.array([np.sqrt((a[i:i + w] ** 2).mean() + 1e-12) for i in range(0, max(1, len(a) - w), w)])); quiet = d < d.max() - 32
+    w = int(.01 * SR); d = 20 * np.log10(np.array([np.sqrt((a[i:i + w] ** 2).mean() + 1e-12) for i in range(0, max(1, len(a) - w), w)])); quiet = d < d.max() - 32; mute = d < d.max() - 55
     gaps = []
     for i in range(len(W) - 1):
         # sükut iki sözün ortası arasında axtarılır: hərfin dəqiq sərhədinə ehtiyac qalmır
         lo, hi = [int(max(0, (al[j][0] + al[j][1]) / 2) / .01) for j in (i, i + 1)]; best = run = 0; end = lo
+        # “fifth floor”: iki zəif küylü samit (θ, f) 0,17 s −40…−50 dB-dir, fasilə deyil (25 Dek 2026); orada yalnız həqiqi sükut sayılır
+        q = mute if re.search(r'(?:th|f|ff|gh|ph)$', W[i][0], re.I) and re.match(r'(?:f|th|ph)', W[i + 1][0], re.I) else quiet
         for t in range(lo, min(hi, len(quiet))):
-            run = run + 1 if quiet[t] else 0
+            run = run + 1 if q[t] else 0
             if run > best: best, end = run, t
         gaps.append([W[i][0], W[i][1], W[i + 1][0], round(best * .01, 2)])
     X, P = pitch(a); f = P[P > 0]; mid = float(np.median(f)) if len(f) else 0; tone = []

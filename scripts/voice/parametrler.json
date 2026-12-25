@@ -23,6 +23,15 @@
     "mascot": {"fayl": "audio/v3-voices/numune/mascot_uzun.wav", "sha1": "732b4162a1028ddb9a3bc62eccf046701eac7189", "mətn": "Good evening. How are you? Good morning. How are you? Have a nice evening. See you tomorrow.", "haradan": ["mascot_bdb4088325", "mascot_1587077390", "mascot_c4aba1e48a", "mascot_cfd98f63aa"]},
     "boy": {"fayl": "audio/v3-voices/numune/boy_uzun.wav", "sha1": "090a4a5b4d4a5da1d2098ddc0a7b784a844aa026", "mətn": "Thanks. You too. Not bad, thanks. And you? Sorry? Say that again, please. Sorry. I'm sorry.", "haradan": ["boy_4ca19a7c40", "boy_09e3517ffb", "boy_5c3b077f6c", "boy_09ee8c5949"]}
   },
+  "nümunə yavaş": {
+    "qayda": "Sətrin “ref”: “yavaş” yazılanda: həmin təsdiqlənmiş səslər bir az yavaşıdılıb, model də yavaş danışsın (sürət həddini keçən və İlorası diktora oxşayan sətirlər üçün); kimlik əsas profillə ölçülür.",
+    "narrator": {"fayl": "audio/v3-voices/numune/narrator_yavas.wav", "sha1": "e8c1324b0d4ddd457327bde400625ff8a616c34e", "temp": 0.85, "mətn": "Excuse me. How do you say this in English? Good evening. I'm good. And you? Have a nice evening. Thanks. You too.", "haradan": ["narrator_37b892d170", "narrator_4a19a3271e", "narrator_da2d7775f8"]},
+    "girl": {"fayl": "audio/v3-voices/numune/girl_yavas.wav", "sha1": "e9dd0852bb8dff7e8db8ffaa89ad992e5eb8b440", "temp": 0.93, "mətn": "Good evening. How are you? Good morning. How are you? Hello. My name is Ilora. Hi. This is Tessa.", "haradan": ["girl_7317655363", "girl_2fc8ac92fd", "girl_17dea62b78", "girl_bca3b5dce1"]},
+    "friend": {"fayl": "audio/v3-voices/numune/friend_yavas.wav", "sha1": "47360b1ae856e34def7576d01fe501e8b7ccbf73", "temp": 0.85, "mətn": "How do you say this in English? I'm fine, thanks. And you? Sorry? Say that again, please. Thanks. You too.", "haradan": ["friend_93517f1054", "friend_e1edd5dcef", "friend_427bce4542", "friend_f9d65fbef6"]},
+    "strangerF": {"fayl": "audio/v3-voices/numune/strangerF_yavas.wav", "sha1": "0d9b80cc44241f2dcc888748ac79b7997f34aca8", "temp": 0.85, "mətn": "Hello. What's your name? I'm Nora. What's your name? Have a nice evening. How are you?", "haradan": ["strangerF_55dc768607", "strangerF_23ecea075a", "strangerF_59059c7188", "strangerF_b57bb14c0d"]},
+    "mascot": {"fayl": "audio/v3-voices/numune/mascot_yavas.wav", "sha1": "a08550906b189086a5e3c23e4399583ff62fa732", "temp": 0.85, "mətn": "Good evening. How are you? Good morning. How are you? Have a nice evening. See you tomorrow.", "haradan": ["mascot_bdb4088325", "mascot_1587077390", "mascot_c4aba1e48a", "mascot_cfd98f63aa"]},
+    "boy": {"fayl": "audio/v3-voices/numune/boy_yavas.wav", "sha1": "d402cb3cccbe2061607a95bb27ee6945f3c24bf7", "temp": 0.85, "mətn": "Thanks. You too. Not bad, thanks. And you? Sorry? Say that again, please. Sorry. I'm sorry.", "haradan": ["boy_4ca19a7c40", "boy_09e3517ffb", "boy_5c3b077f6c", "boy_09ee8c5949"]}
+  },
   "yaratma": { "toxumlar": [41, 42, 43], "dəstə": 12, "max_new_tokens": 160 },
   "temp": { "mascot": 0.94, "girl": 0.9, "boy": 0.9, "friend": 0.85, "narrator": 0.94, "strangerF": 0.92 },
   "uzun cümlə": 0.88,

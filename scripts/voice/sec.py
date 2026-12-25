@@ -31,7 +31,7 @@ sents = lambda t: [x.strip() for x in re.findall(r'[^.?!]+[.?!]?', t.replace('Mr
 def kind(s):
     b = re.sub(r"[^a-z ]", '', s.lower()).strip()
     if not s.endswith('?'): return 'fall'
-    if b in RISE or re.match(r'(is|are|am|do|does|can)\b', b): return 'rise'
+    if b in RISE or re.match(r'(is|are|am|do|does|can)\b', b): return 'echo' if re.search(r'\bor\b', b) else 'rise'   # seçim sualı (“Are you hungry or thirsty?”) sonda enir
     # “My wallet?”, “And your friend?”: sual sözü yoxdur, səs qalxa da, enə də bilər (25 Dek 2026: 8 yarımtonluq “what” həddi bunlara səhv tətbiq olunurdu)
     return 'wh' if re.search(r'\b(what|whats|where|wheres|who|whos|whose|when|which|why|how|hows|or)\b', b) else 'echo'
 

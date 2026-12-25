@@ -30,7 +30,7 @@ def letters(s, n=1):
     LETTERS['A'] = ('A', 'Eh', 'ey')[(n - 1) % 3]
     if re.fullmatch(r'[A-Z]\.?', s): return LETTERS[s[0]][0].upper() + LETTERS[s[0]][1:] + '.'
     s = re.sub(r'\bHD\b', 'Aitch Dee', s)
-    return re.sub(r'(^|[.?!] )([A-Z](?:, (?:double )?[A-Z]\b)*)(?=[,?.]|$)', row, s)
+    return re.sub(r'(^|[.?!] )(?!I, too\b)([A-Z](?:, (?:double )?[A-Z]\b)*)(?=[,?.]|$)', row, s)
 
 
 def spoken(s, names, n=1):
